@@ -1,0 +1,289 @@
+<title>Taqti' ʿArūḍ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: four full-height pages (Taqti', Riwayat, Pustaka, Pengaturan) that slide sideways, with a floating pill tab bar whose highlight stretches between tabs. Palette follows the TAQTI' Android app: ivory and slate in light, obsidian in dark, gold accent by default. */
+:root{
+  --bg:#f5f3ee; --surface:#ffffff; --surface2:#ece8df; --fg:#16171b; --muted:#5d606b; --line:#ddd7c9;
+  --acc-l:#9b7415; --acc-d:#d4af37; --accf-l:#ffffff; --accf-d:#1b1405;
+  --accent:var(--acc-l); --accent-fg:var(--accf-l); --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
+  --sabab:#1f5fa8; --sabab-bg:#dce9f7; --watad:#8a5200; --watad-bg:#fbe9c9; --fasila:#7a3a9a; --fasila-bg:#eddcf5;
+  --warn:#9a3412; --warn-bg:#fde8dc; --ok:#17663a; --ok-bg:#dcf1e4;
+  --bar-bg:rgba(250,248,243,.88); --bar-hl:#dfdacd; --bar-shadow:0 4px 18px rgba(30,25,10,.16);
+  --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ar:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#09090b; --surface:#181a20; --surface2:#252830; --fg:#ece9e1; --muted:#9a9ca6; --line:#2b2e37;
+  --accent:var(--acc-d); --accent-fg:var(--accf-d);
+  --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
+  --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
+  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#09090b; --surface:#181a20; --surface2:#252830; --fg:#ece9e1; --muted:#9a9ca6; --line:#2b2e37;
+  --accent:var(--acc-d); --accent-fg:var(--accf-d);
+  --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
+  --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
+  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui);padding-block:12px calc(104px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate}
+button{font-family:inherit}
+.page{display:flex;flex-direction:column;gap:16px;min-width:0}
+.page[hidden]{display:none}
+.page.in-r{animation:inr .28s cubic-bezier(.2,.8,.2,1)}
+.page.in-l{animation:inl .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes inr{from{opacity:0;transform:translateX(34px)}}
+@keyframes inl{from{opacity:0;transform:translateX(-34px)}}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.ph h1{margin:0;font:500 1.55rem/1.2 var(--ui);letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+.ph h1 .ar{font-size:1.5rem;color:var(--accent);font-weight:400}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.iconbtn:hover{background:var(--surface2)}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sub{margin:-8px 0 0;color:var(--muted);font-size:.9rem;max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label.t{font-weight:600;font-size:.85rem;display:block;margin-bottom:6px}
+textarea,input[type=search]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+#src{font:1.5rem/2.1 var(--ar);direction:rtl;min-height:8rem}
+textarea:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:400 1.1rem/1 var(--ar);padding:6px 12px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:.9rem}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.btn{font:500 .95rem var(--ui);border-radius:999px;padding:9px 20px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button.small{padding:5px 14px;font-size:.82rem}
+.hint{color:var(--muted);font-size:.84rem;margin:0}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.88rem}
+.notice.info{background:var(--accent-soft);color:var(--fg)}
+.notice .btn{margin-left:8px;vertical-align:baseline}
+.sumbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sumbar h2{margin:0;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.chead{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bahr{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bahr>.ar{font-size:2rem;line-height:1.2;color:var(--accent);font-weight:700}
+.bahr small{color:var(--muted);font-size:.85rem}
+.bahr small .ar{font-size:1.05rem;font-weight:400;color:inherit;line-height:1}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:.76rem;padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--fg);border:1px solid var(--line);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.pill.zi{background:var(--watad-bg);color:var(--watad);border-color:transparent}
+.pill.il{background:var(--fasila-bg);color:var(--fasila);border-color:transparent}
+.shatr{display:flex;flex-direction:column;gap:10px;min-width:0}
+.shatr>h3{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.lines{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:4px 12px;align-items:baseline;background:var(--surface2);border-radius:12px;padding:10px 12px}
+.lines dt{font-size:.78rem;color:var(--muted);font-weight:600}
+.lines dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.lines .ar{font-size:1.45rem;line-height:1.9}
+.rzv{font:500 .95rem var(--mono);direction:ltr;letter-spacing:.04em}
+[data-ramz="ah"] .rzv{font:400 1.2rem/1.5 var(--ar);direction:rtl;unicode-bidi:isolate;letter-spacing:0}
+.lines .rzv{display:block;word-spacing:.6em}
+[data-ramz="ah"] .lines .rzv{text-align:right;word-spacing:0}
+.feet{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.2rem,1fr));gap:8px;direction:rtl}
+.foot{direction:ltr;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg);min-width:0}
+.foot.has{border-color:var(--watad)}
+.foot.has.il{border-color:var(--fasila)}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:1.3rem}
+.fno{font:500 .72rem var(--mono);color:var(--muted)}
+.role{font-size:.7rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px}
+.fname{font-size:1.5rem;line-height:1.5;text-align:center;font-weight:700}
+.fchunk{font-size:1.15rem;line-height:1.6;text-align:center;color:var(--muted)}
+.framz{text-align:center}
+.fasl{font-size:.78rem;color:var(--muted);text-align:center}
+.fasl .ar{font-size:1.05rem}
+.comps{display:flex;flex-direction:column;gap:3px}
+.comp{display:flex;justify-content:space-between;align-items:center;gap:6px;border-radius:8px;padding:2px 8px;font-size:.7rem}
+.comp .ct{display:flex;flex-direction:column;line-height:1.25}
+.comp .cr{opacity:.9}
+.comp .cr.rzv{font-size:.72rem}
+[data-ramz="ah"] .comp .cr.rzv{font-size:.95rem;line-height:1.2}
+.comp .ar{font-size:1.15rem;line-height:1.5}
+.comp.s{background:var(--sabab-bg);color:var(--sabab)} .comp.w{background:var(--watad-bg);color:var(--watad)} .comp.f{background:var(--fasila-bg);color:var(--fasila)}
+.ops{display:flex;flex-direction:column;gap:3px;font-size:.74rem}
+.ops .pill{white-space:normal}
+.ops span.d{color:var(--muted)}
+.qaf{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.88rem;align-items:center}
+.qaf b{font-weight:600}
+.qaf .ar{font-size:1.2rem}
+.alts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.84rem}
+.alt{font:inherit;display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:3px 10px;border-radius:999px;cursor:pointer}
+.alt .ar{font-size:1.1rem}
+.alt:hover{border-color:var(--accent)}
+details.edit{border-top:1px dashed var(--line);padding-top:10px}
+details summary{cursor:pointer;font-weight:600;font-size:.88rem}
+.edit .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:8px;margin:10px 0}
+.edit textarea{font:1.2rem/1.9 var(--ar);direction:rtl;min-height:3.6rem}
+.near{margin:0;padding-left:1.1rem;font-size:.9rem}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.8rem;align-items:center}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* history */
+.hbar{display:flex;gap:8px;align-items:center}
+.hbar input{flex:1;min-width:0}
+.tgl{font:500 .85rem var(--ui);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}
+.tgl[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.hitem{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 8px 12px 14px;display:flex;gap:6px;align-items:center}
+.hmain{flex:1;min-width:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:0}
+.hmain .ar{font-size:1.3rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hmeta{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--muted)}
+.hmeta .ar{font-size:1.05rem;line-height:1.3;color:var(--accent);font-weight:700;display:inline}
+.star[aria-pressed="true"]{color:var(--accent)}
+.star[aria-pressed="true"] svg{fill:currentColor}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:.92rem}
+/* library */
+.sec{margin:6px 0 -4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+details.bh{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0}
+details.bh>summary{list-style:none;display:flex;gap:10px;align-items:baseline;padding:12px 16px;font-weight:400}
+details.bh>summary::-webkit-details-marker{display:none}
+details.bh>summary .ar{font-size:1.5rem;color:var(--accent);font-weight:700;line-height:1.3}
+details.bh>summary small{color:var(--muted);flex:1}
+details.bh .bb{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.var{background:var(--surface2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.var .wz{font-size:1.3rem;line-height:1.8}
+.var .aj{font-size:.84rem;display:flex;flex-direction:column;gap:2px}
+.var .aj .ar{font-size:1.1rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:8px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.tcard .nm{font-size:1.5rem;text-align:center;font-weight:700;line-height:1.5}
+.tblwrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+td.ar{text-align:right;font-size:1.1rem}
+th{font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.gl p,.gl li{font-size:.88rem;margin:3px 0}
+.gl ul{margin:0;padding-left:1.1rem}
+.gl h3{margin:0;font-size:.95rem}
+/* settings */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.setrow>span{display:flex;flex-direction:column;min-width:0}
+.setrow b{font-weight:600;font-size:.92rem}
+.setrow small{color:var(--muted);font-size:.8rem}
+.setcol{display:flex;flex-direction:column;gap:8px}
+.setcol>b{font-weight:600;font-size:.92rem}
+.segm{display:inline-flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px;align-self:flex-start}
+.segm button{border:0;background:transparent;color:var(--fg);font:500 .85rem var(--ui);padding:6px 16px;border-radius:999px;cursor:pointer}
+.segm button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
+.sw::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw:checked{background:var(--accent);border-color:var(--accent)}
+.sw:checked::before{transform:translateX(18px);background:var(--accent-fg)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
+input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+/* tab bar (floating pill, sliding highlight) */
+.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30}
+.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1)}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;background:transparent;color:var(--fg);cursor:pointer;border-radius:24px;min-width:0}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .15s}
+.tab span{font-size:.64rem;line-height:1.1;color:var(--muted);white-space:nowrap;transition:color .15s}
+.tab[aria-selected="true"] svg{stroke-width:2.4}
+.tab[aria-selected="true"] span{color:var(--fg);font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:40}
+@media (max-width:520px){.lines{grid-template-columns:1fr}.bahr>.ar{font-size:1.7rem}}
+@media (prefers-reduced-motion:reduce){.hl,.page.in-r,.page.in-l{transition:none;animation:none}}
+</style>
+
+<div class="wrap">
+<main>
+
+<section class="page" id="p-taqti" role="tabpanel" aria-labelledby="t-taqti">
+  <div class="ph"><h1>Taqti' <span class="ar" lang="ar">تقطيع</span></h1>
+    <button class="iconbtn" id="newb" type="button" aria-label="Bait baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <p class="sub">Tempel syair berharakat untuk mendapatkan kitābah ʿarūḍiyyah, ramz, taqṭīʿ, rincian sabab, watad dan fāṣilah, zihāf, ʿillah, bahr, ʿarūḍ, ḍarb dan qāfiyah.</p>
+  <section class="panel" aria-label="Input syair">
+    <div>
+      <label class="t" for="src">Syair (satu bait per baris; pisahkan dua syatar dengan tanda *)</label>
+      <textarea id="src" lang="ar" spellcheck="false"></textarea>
+    </div>
+    <div>
+      <div class="hint" style="margin-bottom:6px">Contoh syair per bahr</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="opts">
+      <label>Baris berisi
+        <select id="mode"><option value="bayt">bait lengkap (dua syatar)</option><option value="shatr">satu syatar</option></select></label>
+      <label><input type="checkbox" id="isKit"> Input sudah berupa kitābah ʿarūḍiyyah</label>
+    </div>
+    <div class="row">
+      <button class="btn" id="go" type="button">Analisis</button>
+      <button class="btn ghost" id="clear" type="button">Kosongkan</button>
+      <button class="btn ghost" id="ai" type="button" hidden>Harakat AI</button>
+      <button class="btn ghost" id="aiStop" type="button" hidden>Berhenti</button>
+    </div>
+    <div id="aiNote" class="notice info" role="status" hidden></div>
+    <p class="hint">Harakat harus lengkap. Tanpa harakat, hasilnya kurang tegas: gunakan tombol Harakat AI untuk menambahkannya. Aturan zihāf longgar dan silah diatur di tab Pengaturan.</p>
+    <div id="warn" class="notice" hidden></div>
+  </section>
+  <section id="out" aria-live="polite" style="display:flex;flex-direction:column;gap:14px"></section>
+</section>
+
+<section class="page" id="p-riwayat" role="tabpanel" aria-labelledby="t-riwayat" hidden>
+  <div class="ph"><h1>Riwayat <span class="ar" lang="ar">السجل</span></h1>
+    <button class="tgl" id="hclear" type="button">Hapus semua</button></div>
+  <p class="sub" id="hcount"></p>
+  <div class="hbar"><input type="search" id="hq" placeholder="Cari syair atau bahr..." aria-label="Cari riwayat"><button class="tgl" id="favf" type="button" aria-pressed="false">Favorit</button></div>
+  <div id="hlist" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section class="page" id="p-pustaka" role="tabpanel" aria-labelledby="t-pustaka" hidden>
+  <div class="ph"><h1>Pustaka <span class="ar" lang="ar">المكتبة</span></h1></div>
+  <p class="sub">Rujukan ringkas 16 bahr, unsur tafʿīlah dengan ramz, daftar zihāf dan ʿillah, serta kaidah kitābah ʿarūḍiyyah.</p>
+  <div id="lib" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+<section class="page" id="p-pengaturan" role="tabpanel" aria-labelledby="t-pengaturan" hidden>
+  <div class="ph"><h1>Pengaturan <span class="ar" lang="ar">الإعدادات</span></h1></div>
+  <section class="panel">
+    <div class="setcol"><b>Tema</b><div class="segm" id="segTheme">
+      <button type="button" data-v="system" aria-pressed="false">Sistem</button><button type="button" data-v="light" aria-pressed="false">Terang</button><button type="button" data-v="dark" aria-pressed="false">Gelap</button></div></div>
+    <div class="setcol"><b>Warna aksen</b><div class="swatches" id="swatches"></div>
+      <small class="hint">Pilih palet atau warna sendiri.</small></div>
+  </section>
+  <section class="panel">
+    <div class="setrow"><span><b>Izinkan zihāf pada ʿarūḍ dan ḍarb</b><small>Memperluas pencocokan wazan saat ujung syatar mengalami variasi zihāf.</small></span><input type="checkbox" class="sw" id="sRel" role="switch" aria-label="Izinkan zihāf pada ʿarūḍ dan ḍarb"></div>
+    <div class="setrow"><span><b>Panjangkan hāʾ dhamīr (ṣilah)</b><small>Membaca mad opsional pada هُ / هِ di antara dua huruf berharakat.</small></span><input type="checkbox" class="sw" id="sSil" role="switch" aria-label="Panjangkan hāʾ dhamīr"></div>
+    <div class="setcol"><b>Gaya ramz</b><div class="segm" id="segRamz">
+      <button type="button" data-v="ah" aria-pressed="false">Huruf Arab</button><button type="button" data-v="01" aria-pressed="false">Angka 1 dan 0</button></div>
+      <small class="hint">ا untuk huruf berharakat, ه untuk huruf sukun atau mad.</small></div>
+  </section>
+  <section class="panel">
+    <div class="setcol"><b>Harakat AI</b>
+      <small class="hint" id="aiStatus">Memeriksa ketersediaan…</small>
+      <div class="segm claudeOnly" id="segAi"><button type="button" data-v="quick" aria-pressed="false">Cepat</button><button type="button" data-v="default" aria-pressed="false">Seimbang</button><button type="button" data-v="complex" aria-pressed="false">Cermat</button></div>
+      <small class="hint claudeOnly">Cepat paling singkat, Cermat paling teliti untuk kalimat rumit. Pemakaian dihitung ke akun Claude Anda dan Claude meminta izin saat pertama dipakai.</small></div>
+  </section>
+  <section class="panel">
+    <div class="setrow"><span><b>Hapus riwayat</b><small>Riwayat tersimpan di peramban ini saja.</small></span><button class="tgl" id="sHist" type="button">Hapus</button></div>
+  </section>
+  <p class="hint" id="aboutNote">Versi web TAQTI'. Riwayat dan pengaturan tersimpan di perangkat ini. Login Google dan sinkronisasi cloud hanya ada di aplikasi Android.</p>
+</section>
+
+</main>
+</div>
+
+<nav class="tabbar" aria-label="Navigasi utama"><div class="tabs" role="tablist" id="tabs"><span class="hl" id="hl"></span>
+  <button class="tab" role="tab" id="t-taqti" aria-controls="p-taqti" type="button"><svg viewBox="0 0 24 24"><path d="M4.5 10v4M8.5 6v12M12.5 9v6M16.5 4v16M20.5 10v4"/></svg><span>Taqti'</span></button>
+  <button class="tab" role="tab" id="t-riwayat" aria-controls="p-riwayat" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span>Riwayat</span></button>
+  <button class="tab" role="tab" id="t-pustaka" aria-controls="p-pustaka" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 5.8c2.8-1 5.6-.8 8.5.9 2.9-1.7 5.700-1.900 8.500-.9v12.400c-2.800-1-5.600-.8-8.500.9-2.900-1.700-5.700-1.900-8.500-.9zM12 6.700v12.400"/></svg><span>Pustaka</span></button>
+  <button class="tab" role="tab" id="t-pengaturan" aria-controls="p-pengaturan" type="button"><svg viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/><circle cx="9" cy="6.500" r="2.200" fill="var(--bar-bg)"/><circle cx="15.500" cy="12" r="2.200" fill="var(--bar-bg)"/><circle cx="8" cy="17.500" r="2.200" fill="var(--bar-bg)"/></svg><span>Pengaturan</span></button>
+</div></nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*UI*/
+</script>

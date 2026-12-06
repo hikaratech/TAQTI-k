@@ -111,10 +111,12 @@ class HarakatAiRepository {
 
     suspend fun addHarakat(
         rawArabicText: String,
-        onPartialUpdate: ((String) -> Unit)? = null
+        onPartialUpdate: ((String) -> Unit)? = null,
+        promptOverride: String? = null
     ): Result<HarakatResult> {
         return try {
-            val prompt = "Berikan harakat lengkap sesuai kaidah bahasa Arab dan ilmu 'Arudh pada teks berikut:\n$rawArabicText"
+            val prompt = promptOverride
+                ?: "Berikan harakat lengkap sesuai kaidah bahasa Arab dan ilmu 'Arudh pada teks berikut:\n$rawArabicText"
             val jsonString = runWithFallback { model ->
                 val buffer = StringBuilder()
                 model.generateContentStream(prompt).collect { chunk ->
