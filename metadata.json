@@ -1,6 +1,0 @@
-{
-  "name": "TAQTI'",
-  "description": "Aplikasi analisis ilmu 'Arudh (taqti', bahr, zihaf, illah, qafiyah) dengan harakat AI otomatis, Room offline, dan sinkronisasi cloud.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

@@ -11,8 +11,6 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write
-    env:
-      APPCHECK_DEBUG_TOKEN: ${{ secrets.APPCHECK_DEBUG_TOKEN || '024d2fde-29cb-45f6-8a33-d87bb7b8d333' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,27 +26,11 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-36.1" "build-tools;36.0.0" || "$SDKM" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Siapkan kunci debug dan .env
+      - name: Siapkan kunci debug
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-          cp -n .env.example .env || true
-          {
-            echo "## Daftarkan di Firebase Console"
-            echo ""
-            echo "SHA-1 kunci debug (untuk login Google, Project settings > Your apps > Add fingerprint):"
-            echo ""
-            echo '```'
-            keytool -list -v -keystore debug.keystore -storepass android | grep "SHA1:"
-            echo '```'
-            echo ""
-            echo "Token App Check debug (agar Gemini berjalan, App Check > Apps > aplikasi > Manage debug tokens > Add debug token):"
-            echo ""
-            echo '```'
-            echo "$APPCHECK_DEBUG_TOKEN"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -68,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/*.apk TAQTI-debug.apk
-          gh release create "build-${{ github.run_number }}" TAQTI-debug.apk --title "TAQTI' build ${{ github.run_number }}" --notes "APK debug dari commit ${{ github.sha }}"
+          gh release create "build-${{ github.run_number }}" TAQTI-debug.apk --title "TAQTI' build ${{ github.run_number }}" --notes "$(git log -1 --pretty=%B)"
 
       - name: Simpan salinan APK di cabang apk
         run: |

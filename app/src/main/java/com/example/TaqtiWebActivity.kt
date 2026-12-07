@@ -14,28 +14,22 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader
-import com.example.ai.HarakatAiRepository
-import com.example.ai.configureAppCheck
-import kotlinx.coroutines.launch
-import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Layar utama TAQTI': antarmuka web (assets/taqti/index.html) di dalam WebView.
- * Harakat AI dijalankan di sini lewat Gemini (Firebase AI Logic) dan dijawab ke halaman
- * melalui window.TaqtiNative.
+ * Semuanya berjalan di perangkat, termasuk model harakat. Satu-satunya akses jaringan adalah
+ * fitur Periksa pembaruan (GitHub Releases), lewat window.TaqtiNative.
  */
 class TaqtiWebActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
-    private val repository = HarakatAiRepository()
+    private val updater by lazy { UpdateManager(applicationContext) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        configureAppCheck(this, intent)
         enableEdgeToEdge()
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -96,77 +90,50 @@ class TaqtiWebActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private fun reply(id: String, ok: Boolean, payloadJson: String) {
-        val js = "window.__taqtiAiResult(${JSONObject.quote(id)},$ok,$payloadJson)"
+    private fun emit(id: String, event: String, payload: JSONObject) {
+        val js = "window.__taqtiUpd&&window.__taqtiUpd(${JSONObject.quote(id)},${JSONObject.quote(event)},$payload)"
         runOnUiThread { if (!isDestroyed) webView.evaluateJavascript(js, null) }
     }
 
-    private fun error(code: String, message: String): String =
-        JSONObject().put("code", code).put("message", message).toString()
-
-    private fun classify(e: Throwable): Pair<String, String> {
-        val m = (e.message ?: "").lowercase()
-        return when {
-            "app check" in m || "appcheck" in m || "403" in m ->
-                "appcheck" to "App Check menolak permintaan. Daftarkan token debug di Firebase Console."
-            "quota" in m || "429" in m || "resource_exhausted" in m || "rate limit" in m ->
-                "rate_limited" to "Kuota atau batas permintaan AI tercapai. Coba lagi nanti."
-            "timeout" in m || "waktu permintaan" in m || "deadline" in m ->
-                "upstream_error" to "Waktu permintaan AI habis. Periksa koneksi lalu coba lagi."
-            "unable to resolve host" in m || "network" in m || "unavailable" in m ->
-                "upstream_error" to "Tidak bisa menghubungi AI. Periksa koneksi internet."
-            else -> "upstream_error" to "Harakat AI gagal. Coba lagi."
-        }
-    }
-
-    private fun buildPrompt(lines: List<String>): String = """
-        Tambahkan harakat (tasykil) lengkap dan benar pada setiap baris teks Arab di bawah ini, sesuai kaidah Nahwu dan Sharaf.
-
-        Aturan:
-        1. Ubah hanya harakat. Jangan menambah, menghapus, mengganti, atau menukar huruf maupun kata. Pertahankan spasi dan tanda pemisah seperti * persis seperti input.
-        2. Ikuti tata bahasa kalimat: i'rab akhir kata yang benar (termasuk kata terakhir tiap baris, dalam bentuk penuh tanpa waqaf, dengan tanwin bila kata nakirah), wazan fi'il yang benar, dan idhafah serta kesesuaian sifat dan maushuf yang benar. JANGAN menyesuaikan harakat dengan wazan atau bahar syair.
-        3. Beri fathah, dhammah, atau kasrah pada setiap huruf berharakat. Beri sukun pada setiap huruf mati, kecuali huruf mad (alif setelah fathah, wau setelah dhammah, ya setelah kasrah) yang dibiarkan tanpa tanda. Beri syaddah beserta harakatnya pada huruf rangkap. Tulis tanwin seperti biasa.
-        4. Untuk alif lam ta'rif: jangan beri tanda pada hamzah washal, beri sukun pada lam sebelum huruf qamariyah, dan beri syaddah pada huruf syamsiyah setelah alif lam tanpa sukun pada lam.
-        5. Pertahankan harakat yang sudah ada jika benar, dan perbaiki hanya jika jelas salah.
-
-        Jawab dengan vocalizedText berisi baris-baris berharakat, tepat satu baris untuk setiap baris input, dengan urutan sama, dipisah baris baru. Isi note dengan satu kalimat singkat berbahasa Indonesia.
-
-        Input (satu baris per baris):
-        ${lines.joinToString("\n")}
-    """.trimIndent()
-
+    /** Jembatan JavaScript: hanya info versi dan pembaruan aplikasi. Harakat dikerjakan model di dalam halaman. */
     inner class Bridge {
         @JavascriptInterface
-        fun harakat(id: String, linesJson: String) {
-            val lines = try {
-                val arr = JSONArray(linesJson)
-                List(arr.length()) { arr.getString(it) }
-            } catch (e: Exception) {
-                reply(id, false, error("invalid_request", "Input tidak valid."))
-                return
-            }
-            if (lines.isEmpty()) {
-                reply(id, false, error("invalid_request", "Teks kosong."))
-                return
-            }
-            lifecycleScope.launch {
-                val result = repository.addHarakat(
-                    rawArabicText = lines.joinToString("\n"),
-                    promptOverride = buildPrompt(lines)
-                )
-                result.onSuccess { r ->
-                    val out = r.vocalizedText.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
-                    if (out.size == lines.size) {
-                        reply(id, true, JSONArray(out).toString())
-                    } else {
-                        reply(id, false, error("invalid_json", "AI mengembalikan jumlah baris yang berbeda. Coba lagi."))
-                    }
+        fun appInfo(): String = updater.current().put("update", true).toString()
+
+        @JavascriptInterface
+        fun updCheck(id: String) {
+            Thread { emit(id, "result", updater.check()) }.start()
+        }
+
+        @JavascriptInterface
+        fun updDownload(id: String, url: String) {
+            Thread {
+                val r = updater.download(url) { done, total ->
+                    emit(id, "progress", JSONObject().put("done", done).put("total", total))
                 }
-                result.onFailure { e ->
-                    val (code, msg) = classify(e)
-                    reply(id, false, error(code, msg))
+                emit(id, "result", r)
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun updHas(): Boolean = updater.hasDownloaded()
+
+        @JavascriptInterface
+        fun updInstall(id: String) {
+            runOnUiThread {
+                val r = try {
+                    updater.install()
+                } catch (e: Exception) {
+                    JSONObject().put("ok", false).put("code", "error")
+                        .put("message", "Tidak bisa membuka pemasang: ${e.message ?: e.javaClass.simpleName}")
                 }
+                emit(id, "result", r)
             }
+        }
+
+        @JavascriptInterface
+        fun updCancel() {
+            updater.cancelled = true
         }
     }
 }

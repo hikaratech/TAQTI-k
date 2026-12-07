@@ -27,7 +27,7 @@ const PRESETS=[
 const mem={};
 function sget(k,def){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v);}catch(e){}return k in mem?mem[k]:def;}
 function sput(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',aiTier:'default'},sget('taqti.set.v1',{}));
+const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',autoUpd:true},sget('taqti.set.v1',{}));
 const saveSet=()=>sput('taqti.set.v1',SET);
 let HIST=sget('taqti.hist.v1',null);
 const saveHist=()=>sput('taqti.hist.v1',HIST);
@@ -232,6 +232,18 @@ function buildLib(){
     ${B.variants.map(V=>`<div class="var"><div><b class="ar" lang="ar">${esc(V.lab)}</b></div><div class="wz ar" lang="ar">${esc(V.feet.join(' '))}</div>
       <div class="aj">${V.arud.map(a=>`<div><span class="hint">ʿarūḍ</span> <span class="ar" lang="ar">${esc(a.n)}</span> <span class="hint">· ḍarb</span> <span class="ar" lang="ar">${esc(a.darb.map(d=>d.n).join('، '))}</span></div>`).join('')}</div></div>`).join('')}
     ${pi>=0?`<div class="row"><button type="button" class="btn small" data-try="${pi}">Uji bait</button></div>`:''}</div></details>`;}).join('');
+  const ROLE={'حشو':'ḥashw','عروض':'ʿarūḍ','ضرب':'ḍarb'};
+  const fmap={};
+  BAHRS.forEach(B=>B.variants.forEach(V=>{const n=V.feet.length;V.feet.forEach((fk,i)=>{
+    const add=(ops,role)=>{const f=buildForm(fk,ops);if(!f)return;const id=fk+'|'+ops.join('+');const m=fmap[id]||(fmap[id]={k:fk,f,u:{}});(m.u[B.ar]=m.u[B.ar]||new Set()).add(role);};
+    if(i<n-1)((V.hashw&&V.hashw[i])||[[]]).forEach(o=>add(o,'حشو'));
+    else V.arud.forEach(a=>{add(a.ops,'عروض');a.darb.forEach(d=>add(d.ops,'ضرب'));});
+  });}));
+  const nForms=Object.keys(fmap).length;
+  const formSecs=Object.keys(FOOT).map(k=>{
+    const rows=Object.values(fmap).filter(m=>m.k===k).sort((a,b)=>a.f.ops.length-b.f.ops.length||a.f.bits.length-b.f.bits.length);
+    if(!rows.length)return '';
+    return `<details class="bh"><summary><span class="ar" lang="ar">${esc(FOOT[k].ar)}</span><span class="pill">${rows.length} bentuk</span></summary><div class="bb"><div class="tblwrap"><table><thead><tr><th>Bentuk</th><th>Perubahan</th><th>Ramz</th><th>Dipakai di</th></tr></thead><tbody>${rows.map(m=>`<tr><td class="ar nw" lang="ar">${esc(m.f.name)}</td><td class="ar nw" lang="ar">${esc(m.f.ops.length?m.f.ops.join(' + '):'سالم')}${m.f.ops.length?'<br><small>'+esc(m.f.label)+'</small>':''}</td><td class="nw"><span class="rzv" data-lib-ramz="${esc(m.f.bits)}"></span></td><td class="used">${Object.keys(m.u).map(b=>'<div><span class="ar" lang="ar">'+esc(b)+'</span> <small>'+[...m.u[b]].map(r=>ROLE[r]).join(', ')+'</small></div>').join('')}</td></tr>`).join('')}</tbody></table></div></div></details>`;}).join('');
   const g=(k)=>Object.keys(OPMETA).filter(x=>OPMETA[x].kind===k);
   const SUBN={'مفرد':'tunggal','مزدوج':'ganda','نقص':'pengurangan','زيادة':'penambahan'};
   const row=x=>`<tr><td class="ar" lang="ar">${esc(x)}</td><td class="ar" lang="ar">${esc(OPMETA[x].pt)}</td><td>${esc(SUBN[OPMETA[x].sub]||'')}</td><td>${esc(OPMETA[x].id)}</td><td class="ar" lang="ar">${esc(OPMETA[x].base)}</td></tr>`;
@@ -239,6 +251,7 @@ function buildLib(){
   $('lib').innerHTML=`
    <div class="sec">16 bahr</div>${bahrs}
    <div class="sec">8 tafʿīlah dasar (aṣl)</div><div class="tgrid">${feetCards}</div>
+   <div class="sec">Bentuk turunan tafʿīlah (${nForms} bentuk di 16 bahr)</div><p class="hint" style="margin:0 0 8px">Semua bentuk tafʿīlah yang muncul pada tabel 16 bahr, lengkap dengan ramz dan letak pemakaiannya.</p>${formSecs}
    <div class="sec">Unsur pembentuk tafʿīlah</div>
    <section class="panel gl"><ul>
     <li><b>Sabab khafīf</b>: dua huruf, berharakat lalu sukun (10), misalnya <span class="ar" lang="ar">لُنْ</span>.</li>
@@ -259,7 +272,6 @@ function fillLibRamz(){document.querySelectorAll('[data-lib-ramz]').forEach(el=>
 function syncSettingsUI(){
   document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.theme)));
   document.querySelectorAll('#segRamz button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.ramz)));
-  document.querySelectorAll('#segAi button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.aiTier)));
   $('sRel').checked=SET.relaxed;$('sSil').checked=SET.silah;
   document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed',String(s.dataset.k===SET.accent)));
   const cu=$('custom');if(cu&&/^#[0-9a-f]{6}$/i.test(SET.accent))cu.value=SET.accent;
@@ -279,8 +291,9 @@ const pageEls=TABS.map(n=>$('p-'+n));
 const hl=$('hl');
 const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rectOf(i){const b=tabEls[i];return {l:b.offsetLeft,r:b.offsetLeft+b.offsetWidth};}
-let hlT=null;
+let hlT=null,g=null;
 function moveHL(from,to,animate){
+  if(g&&g.on&&from<0)return;
   const t=rectOf(to);
   const setR=(l,r)=>{hl.style.left=l+'px';hl.style.width=(r-l)+'px';};
   if(!animate||from<0||reduce){hl.style.transition='none';setR(t.l,t.r);void hl.offsetWidth;hl.style.transition='';return;}
@@ -296,13 +309,59 @@ function go(i,opt){
   pageEls.forEach((p,k)=>{p.hidden=k!==i;p.classList.remove('in-r','in-l');});
   if(prev>=0&&!reduce){pageEls[i].classList.add(dir);}
   tabEls.forEach((t,k)=>{t.setAttribute('aria-selected',String(k===i));t.tabIndex=k===i?0:-1;});
-  moveHL(prev,i,prev>=0);
+  if(!opt.noHl)moveHL(prev,i,prev>=0);
   cur=i;
-  if(prev>=0)window.scrollTo(0,0);
+  if(prev>=0){const sc=document.querySelector('.wrap');if(sc)sc.scrollTop=0;window.scrollTo(0,0);}
   if(opt.push!==false&&location.hash!=='#'+TABS[i]){try{location.hash=TABS[i];}catch(e){}}
   if(TABS[i]==='riwayat')renderHist();
 }
 function fromHash(){const h=(location.hash||'').replace('#','');const i=TABS.indexOf(h);return i<0?0:i;}
+/* tahan lalu geser pada bar (gaya iOS 26): sorotan terangkat dan mengikuti jari, lepas untuk pindah */
+const tabsEl=$('tabs');
+let holdT=null,suppress=false;
+function tabAt(x){const r=tabsEl.getBoundingClientRect();let best=0,bd=1e9;tabEls.forEach((b,i)=>{const c=r.left+b.offsetLeft+b.offsetWidth/2;const d=Math.abs(x-c);if(d<bd){bd=d;best=i;}});return best;}
+function follow(x){
+  const r=tabsEl.getBoundingClientRect();const a=rectOf(0),z=rectOf(TABS.length-1),w=rectOf(0).r-rectOf(0).l;
+  let l=x-r.left-w/2;l=Math.max(a.l,Math.min(z.r-w,l));
+  hl.style.left=l+'px';hl.style.width=w+'px';
+}
+function preview(i){tabEls.forEach((t,k)=>t.classList.toggle('pv',k===i));}
+function buzz(){try{if(navigator.vibrate)navigator.vibrate(5);}catch(e){}}
+function dragStart(){
+  if(!g||g.on)return;g.on=true;clearTimeout(hlT);
+  try{tabsEl.setPointerCapture(g.id);}catch(e){}
+  hl.style.transition='left .14s ease,width .14s ease,transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s';
+  tabsEl.classList.add('lift');
+  follow(g.x);preview(g.idx);buzz();
+  setTimeout(()=>{if(g&&g.on){hl.style.transition='';tabsEl.classList.add('drag');}},150);
+}
+function dragEnd(commit){
+  clearTimeout(holdT);
+  if(!g)return;const was=g.on,idx=g.idx;g=null;
+  if(!was)return;
+  suppress=true;setTimeout(()=>{suppress=false;},60);
+  tabsEl.classList.remove('lift','drag');hl.style.transition='';preview(-1);
+  const target=commit?idx:cur;
+  if(commit&&target!==cur){go(target,{noHl:true});}
+  const t=rectOf(target);hl.style.left=t.l+'px';hl.style.width=(t.r-t.l)+'px';
+}
+tabsEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  clearTimeout(holdT);
+  g={id:e.pointerId,x:e.clientX,sx:e.clientX,on:false,idx:tabAt(e.clientX)};
+  holdT=setTimeout(dragStart,170);
+});
+tabsEl.addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  g.x=e.clientX;
+  if(!g.on){if(Math.abs(e.clientX-g.sx)>8)dragStart();else return;}
+  if(g.on){follow(e.clientX);const i=tabAt(e.clientX);if(i!==g.idx){g.idx=i;preview(i);buzz();}}
+});
+tabsEl.addEventListener('pointerup',e=>{if(g&&e.pointerId===g.id)dragEnd(true);else{clearTimeout(holdT);g=null;}});
+tabsEl.addEventListener('pointercancel',()=>dragEnd(false));
+tabsEl.addEventListener('lostpointercapture',()=>{if(g&&g.on)dragEnd(true);});
+tabsEl.addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();}},true);
+tabsEl.addEventListener('contextmenu',e=>e.preventDefault());
 /* swipe between tabs */
 let sx=0,sy=0,sOk=false;
 document.addEventListener('touchstart',e=>{
@@ -320,7 +379,6 @@ document.addEventListener('click',e=>{
   if(t.id==='ai'||t.id==='warnAi'){aiHarakat();return;}
   if(t.id==='aiStop'){if(aiCtl)aiCtl.abort();return;}
   if(t.id==='aiUndo'){if(aiPrev!==null){$('src').value=aiPrev;aiPrev=null;analyzeAll(false);$('aiNote').hidden=true;}return;}
-  if(t.closest('#segAi')){SET.aiTier=t.dataset.v;saveSet();syncSettingsUI();return;}
   if(t.classList.contains('chip')){const p=PRESETS[+t.dataset.i];$('src').value=p[1]+' * '+p[2];$('mode').value='bayt';$('isKit').checked=false;setChip(+t.dataset.i);analyzeAll(true);return;}
   if(t.dataset.alt){const [k,i]=t.dataset.alt.split(':').map(Number);S[k].sel=i;render();const el=$('b'+k);if(el)el.scrollIntoView({block:'nearest'});return;}
   if(t.dataset.copy){copyText(copyOf(+t.dataset.copy));return;}
@@ -359,39 +417,15 @@ window.addEventListener('hashchange',()=>go(fromHash(),{push:false}));
 window.addEventListener('resize',()=>moveHL(-1,cur,false));
 if(window.ResizeObserver)new ResizeObserver(()=>{if(cur>=0)moveHL(-1,cur,false);}).observe($('tabs'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur>=0)moveHL(-1,cur,false);});
-/* ---------- AI harakat (Claude via the sample capability) ---------- */
-let SAMPLE=null,aiCtl=null;
-const AI_ERR={appcheck:'App Check menolak permintaan. Daftarkan token debug di Firebase Console (App Check, Manage debug tokens).',not_granted:'Izin memakai Claude belum diberikan untuk halaman ini. Aktifkan lewat menu Izin halaman.',sampling_disabled:'Claude tidak tersedia untuk akun ini.',rate_limited:'Terlalu sering atau batas pemakaian Claude tercapai. Coba lagi nanti.',session_expired:'Sesi berakhir. Masuk lagi lalu coba kembali.',invalid_json:'Jawaban AI tidak terbaca. Coba lagi.',refused:'AI menolak memproses teks ini.',empty_completion:'AI tidak memberi jawaban. Coba lagi.',upstream_error:'Gangguan sementara. Coba lagi.',prompt_too_large:'Teks terlalu panjang. Kurangi jumlah baris.'};
-const AI_PROMPT=`You are an expert in Classical Arabic grammar (naḥw and ṣarf) and Arabic poetry. Add complete and correct tashkīl (vowel marks) to every line of Arabic text in the JSON array at the end of this message.
-
-Rules:
-1. Change nothing but diacritics. Never add, remove, replace or reorder letters or words. Keep spaces and separator symbols such as * exactly as given.
-2. Follow the grammar of the sentence: correct iʿrāb of case endings (including the last word of the line, in full non-pausal form with tanwīn where the word is indefinite and nunated), correct verb patterns and voice, correct idāfa and noun/adjective agreement. Do not bend any vowel to fit a poetic meter.
-3. Put fatḥa, ḍamma or kasra on every vowelled consonant. Put sukūn on every silent consonant, but leave the long-vowel letters unmarked (ا after fatḥa, و after ḍamma, ي after kasra). Mark doubled letters with shadda plus their vowel. Write tanwīn as usual (كِتَابًا، كِتَابٌ، كِتَابٍ).
-4. For the definite article ال: do not mark the hamzat al-waṣl alif; give the lām a sukūn before a moon letter, and give a sun letter a shadda after the article with no sukūn on the lām.
-5. Keep existing diacritics when they are correct, and fix them only when they are plainly wrong.
-
-Reply with only a JSON array of strings, with exactly the same number of items and the same order as the input, each item being the fully vocalized line.
-
-Input:
-`;
+/* ---------- Harakat AI: model buatan sendiri, berjalan di perangkat (tanpa API, tanpa internet) ---------- */
+let SAMPLE=null,aiCtl=null,tkLoad=null;
 const skel=s=>String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ٱ/g,'ا').replace(/\s+/g,'');
-
-/* native bridge: inside the Android app, Gemini runs in Kotlin and answers through window.TaqtiNative */
-const hasNative=()=>!!(window.TaqtiNative&&typeof window.TaqtiNative.harakat==='function');
-const NATIVE_CB={};
-window.__taqtiAiResult=function(id,ok,payload){const f=NATIVE_CB[id];if(f)f(ok,payload);};
-function nativeHarakat(lines,signal){
-  return new Promise((resolve,reject)=>{
-    if(signal&&signal.aborted){reject({code:'cancelled'});return;}
-    const id='h'+Date.now()+Math.random().toString(36).slice(2,6);
-    let onAbort=null;
-    const done=(ok,payload)=>{delete NATIVE_CB[id];if(signal&&onAbort)signal.removeEventListener('abort',onAbort);if(ok)resolve(payload);else reject(payload);};
-    if(signal){onAbort=()=>done(false,{code:'cancelled'});signal.addEventListener('abort',onAbort);}
-    NATIVE_CB[id]=done;
-    try{window.TaqtiNative.harakat(id,JSON.stringify(lines));}catch(e){done(false,{code:'upstream_error'});}
-  });
+function loadModel(){
+  if(TK.ready)return Promise.resolve();
+  if(!tkLoad)tkLoad=fetch('model.bin').then(r=>{if(!r.ok)throw new Error('model');return r.arrayBuffer();}).then(buf=>{TK.load(buf);}).catch(e=>{tkLoad=null;throw e;});
+  return tkLoad;
 }
+const tick=()=>new Promise(r=>setTimeout(r,0));
 function aiBusy(on){
   $('ai').disabled=on||$('isKit').checked;
   $('ai').textContent=on?'Menambahkan harakat…':'Harakat AI';
@@ -407,34 +441,94 @@ async function aiHarakat(){
   if(!SAMPLE||aiCtl)return;
   const raw=$('src').value;const rows=raw.split('\n');const idx=[];rows.forEach((r,i)=>{if(r.trim())idx.push(i);});
   if(!idx.length){toast('Tulis syair dulu');return;}
-  if(idx.length>40){toast('Maksimal 40 baris per proses');return;}
+  if(idx.length>60){toast('Maksimal 60 baris per proses');return;}
   const lines=idx.map(i=>rows[i].trim());
   aiCtl=new AbortController();aiBusy(true);$('aiNote').hidden=true;
   try{
-    const out=SAMPLE.native?await nativeHarakat(lines,aiCtl.signal):await SAMPLE.json(AI_PROMPT+JSON.stringify(lines),{modelTier:SET.aiTier,signal:aiCtl.signal});
-    if(!Array.isArray(out)||out.length!==lines.length)throw {code:'invalid_json'};
+    await loadModel();
+    const out=[];
+    for(const l of lines){if(aiCtl.signal.aborted)return;await tick();out.push(TK.run(l));}
     let bad=0,changed=0;
     const res=lines.map((l,k)=>{const o=typeof out[k]==='string'?out[k].trim():'';if(o&&skel(o)===skel(l)){if(o!==l)changed++;return o;}bad++;return l;});
-    if(!changed){aiShow(bad?'AI mengubah huruf pada '+bad+' baris, jadi teks dibiarkan apa adanya.':'Harakat sudah sesuai, tidak ada yang diubah.',false);return;}
+    if(!changed){aiShow(bad?'Hasil model tidak cocok dengan hurufnya pada '+bad+' baris, jadi teks dibiarkan apa adanya.':'Harakat sudah lengkap, tidak ada yang diubah.',false);return;}
     aiPrev=raw;idx.forEach((ri,k)=>{rows[ri]=res[k];});
     $('src').value=rows.join('\n');setChip(-1);
     analyzeAll(true);
-    aiShow('Harakat ditambahkan AI sesuai kaidah naḥw dan ṣarf. Periksa sebelum dipakai.'+(bad?' '+bad+' baris dibiarkan karena AI mengubah hurufnya.':''),true);
+    aiShow('Harakat ditambahkan oleh model bawaan. Model ini belajar dari pola teks Arab berharakat dan bisa keliru pada syair, jadi periksa dan perbaiki sebelum dipakai.'+(bad?' '+bad+' baris dibiarkan.':''),true);
   }catch(e){
-    if(e&&e.code==='cancelled')return;
-    aiShow((e&&(AI_ERR[e.code]||e.message))||'Harakat AI gagal. Coba lagi.',false);
-    if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){$('ai').hidden=true;$('aiStatus').textContent=AI_ERR[e.code];}
+    aiShow(e&&e.message==='model'?'Model harakat tidak bisa dimuat.':'Harakat AI gagal. Coba lagi.',false);
   }finally{aiCtl=null;aiBusy(false);}
 }
 function initAi(){
-  if(hasNative()){SAMPLE={native:true};$('ai').hidden=false;aiBusy(false);$('aiStatus').textContent='Tersedia. Gemini berjalan di dalam aplikasi ini.';document.querySelectorAll('.claudeOnly').forEach(el=>{el.hidden=true;});const an=$('aboutNote');if(an)an.textContent='Aplikasi TAQTI\'. Riwayat dan pengaturan tersimpan di perangkat ini. Harakat AI memakai Gemini lewat Firebase di dalam aplikasi.';return;}
-  const c=window.claude;
-  if(!c||typeof c.use!=='function'){$('aiStatus').textContent='Tidak tersedia di tampilan ini. Buka halaman ini di claude.ai.';return;}
-  c.use('sample').then(s=>{
-    SAMPLE=s||null;
-    if(SAMPLE){$('ai').hidden=false;aiBusy(false);$('aiStatus').textContent='Tersedia. Tombol Harakat AI ada di tab Taqti\'.';}
-    else $('aiStatus').textContent='Tidak tersedia di tampilan ini. Buka halaman ini di claude.ai.';
-  },()=>{$('aiStatus').textContent='Tidak tersedia di tampilan ini.';});
+  SAMPLE={local:true};$('ai').hidden=false;aiBusy(false);
+  $('aiStatus').textContent='Memuat model…';
+  loadModel().then(()=>{$('aiStatus').textContent='Siap. Model buatan sendiri, berjalan di perangkat ini tanpa internet dan tanpa API.';},()=>{SAMPLE=null;$('ai').hidden=true;$('aiStatus').textContent='Model harakat tidak ditemukan di berkas ini.';});
+}
+/* ---------- pembaruan aplikasi (hanya di Android) ---------- */
+const NAT=(window.TaqtiNative&&typeof window.TaqtiNative.updCheck==='function')?window.TaqtiNative:null;
+const UPD_CB={};
+window.__taqtiUpd=function(id,ev,p){const f=UPD_CB[id];if(f)f(ev,p);};
+function natCall(method,arg,onProg){
+  return new Promise(resolve=>{
+    const id='u'+Date.now()+Math.random().toString(36).slice(2,6);
+    UPD_CB[id]=(ev,p)=>{if(ev==='progress'){if(onProg)onProg(p);return;}delete UPD_CB[id];resolve(p);};
+    try{if(arg===undefined)NAT[method](id);else NAT[method](id,arg);}catch(e){delete UPD_CB[id];resolve({ok:false,message:'Fitur ini tidak tersedia.'});}
+  });
+}
+const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+let UPD={st:'idle',latest:null,busy:false};
+function updUI(){
+  const btn=$('updBtn'),msg=$('updMsg'),bar=$('updBar'),can=$('updCancel');
+  const L=UPD.latest;
+  bar.hidden=UPD.st!=='downloading';can.hidden=UPD.st!=='downloading';
+  btn.disabled=UPD.st==='checking'||UPD.st==='downloading';
+  btn.textContent={idle:'Periksa pembaruan',checking:'Memeriksa…',uptodate:'Periksa lagi',available:'Unduh dan pasang'+(L&&L.size?' ('+mb(L.size)+')':''),downloading:'Mengunduh…',ready:'Pasang sekarang',error:'Coba lagi'}[UPD.st];
+  tabEls[3].classList.toggle('has-upd',UPD.st==='available'||UPD.st==='ready');
+}
+function updSay(t){$('updMsg').textContent=t;}
+async function updCheck(silent){
+  if(!NAT||UPD.busy)return;
+  UPD.busy=true;UPD.st='checking';updUI();if(!silent)updSay('');
+  const r=await natCall('updCheck');
+  UPD.busy=false;
+  if(!r||!r.ok){UPD.st=silent?'idle':'error';updUI();if(!silent)updSay((r&&r.message)||'Gagal memeriksa pembaruan.');return;}
+  UPD.latest=r.latest;
+  if(r.newer){
+    UPD.st='available';updUI();
+    const note=(r.latest.notes||'').split('\n')[0].slice(0,140);
+    updSay('Pembaruan tersedia: build '+r.latest.code+(note?' ('+note+')':'')+'. Terpasang: build '+r.current.code+'.');
+    if(silent)toast('Pembaruan tersedia di Pengaturan');
+  }else{UPD.st='uptodate';updUI();updSay('Sudah versi terbaru (build '+r.current.code+').');}
+}
+async function updGet(){
+  if(!NAT||UPD.busy||!UPD.latest)return;
+  UPD.busy=true;UPD.st='downloading';updUI();$('updFill').style.width='0%';updSay('Mengunduh 0%');
+  const r=await natCall('updDownload',UPD.latest.url,p=>{const pc=p.total>0?Math.round(p.done*100/p.total):0;$('updFill').style.width=pc+'%';updSay('Mengunduh '+(p.total>0?pc+'% ('+mb(p.done)+' dari '+mb(p.total)+')':mb(p.done)));});
+  UPD.busy=false;
+  if(!r||!r.ok){UPD.st=(r&&r.code==='cancelled')?'available':'error';updUI();updSay((r&&r.message)||'Unduhan gagal.');return;}
+  UPD.st='ready';updUI();updSay('Unduhan selesai. Membuka pemasang…');
+  await updInstall();
+}
+async function updInstall(){
+  const r=await natCall('updInstall');
+  if(r&&r.ok){updSay('Pemasang dibuka. Ketuk Pasang, lalu buka aplikasi lagi.');return;}
+  updSay((r&&r.message)||'Pemasang tidak bisa dibuka.');
+}
+function initUpdate(){
+  if(!NAT)return;
+  let info={};try{info=JSON.parse(NAT.appInfo());}catch(e){}
+  $('updVer').textContent='Terpasang: versi '+(info.name||'?')+' (build '+(info.code||'?')+')';
+  $('updBtn').addEventListener('click',()=>{
+    if(UPD.st==='available')updGet();
+    else if(UPD.st==='ready')updInstall();
+    else updCheck(false);
+  });
+  $('updCancel').addEventListener('click',()=>{try{NAT.updCancel();}catch(e){}});
+  $('sAuto').checked=SET.autoUpd!==false;
+  $('sAuto').addEventListener('change',()=>{SET.autoUpd=$('sAuto').checked;saveSet();});
+  const an=$('aboutNote');if(an)an.textContent="TAQTI' untuk Android. Riwayat dan pengaturan tersimpan di perangkat ini. Semua analisis dan harakat berjalan di perangkat, hanya Periksa pembaruan yang memakai internet.";
+  updUI();
+  if(SET.autoUpd!==false)setTimeout(()=>updCheck(true),2500);
 }
 /* ---------- boot ---------- */
 applyLook();buildChips();buildSwatches();syncSettingsUI();
@@ -443,7 +537,7 @@ if(!Array.isArray(HIST))seedHist();
 renderHist();
 $('src').value=PRESETS[0][1]+' * '+PRESETS[0][2];setChip(0);
 try{analyzeAll(false);}catch(err){$('out').innerHTML='<div class="notice">Terjadi kesalahan: '+esc(err.message)+'</div>';}
-initAi();
+initAi();initUpdate();
 go(fromHash(),{push:false});
 requestAnimationFrame(()=>moveHL(-1,cur,false));
 })();

@@ -11,7 +11,7 @@
   --accent:var(--acc-l); --accent-fg:var(--accf-l); --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
   --sabab:#1f5fa8; --sabab-bg:#dce9f7; --watad:#8a5200; --watad-bg:#fbe9c9; --fasila:#7a3a9a; --fasila-bg:#eddcf5;
   --warn:#9a3412; --warn-bg:#fde8dc; --ok:#17663a; --ok-bg:#dcf1e4;
-  --bar-bg:rgba(250,248,243,.88); --bar-hl:#dfdacd; --bar-shadow:0 4px 18px rgba(30,25,10,.16);
+  --bar-bg:rgba(250,248,243,.88); --bar-solid:#f9f7f2; --bar-hl:#dfdacd; --bar-shadow:0 4px 18px rgba(30,25,10,.16);
   --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --ar:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -21,14 +21,14 @@
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
   --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
-  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}}
+  --bar-bg:rgba(31,33,39,.9); --bar-solid:#1f2127; --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#09090b; --surface:#181a20; --surface2:#252830; --fg:#ece9e1; --muted:#9a9ca6; --line:#2b2e37;
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
   --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
-  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}
-*{box-sizing:border-box}
+  --bar-bg:rgba(31,33,39,.9); --bar-solid:#1f2127; --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui);padding-block:12px calc(104px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:900px;margin:0 auto}
 .ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate}
@@ -181,19 +181,42 @@ th{font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;
 .swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .swatch[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
 input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
-/* tab bar (floating pill, sliding highlight) */
-.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30}
-.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-.hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1)}
-.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;background:transparent;color:var(--fg);cursor:pointer;border-radius:24px;min-width:0}
+/* tab bar (floating pill, sliding highlight; tahan lalu geser seperti iOS 26) */
+.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30;transform:translateZ(0)}
+.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .26s cubic-bezier(.3,1.35,.4,1)}
+.tabs.lift{transform:scale(1.035)}
+.hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);border:1px solid transparent;transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1),transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s}
+.tabs.lift .hl{transform:scale(1.13,1.2);background:color-mix(in srgb,var(--bar-hl) 80%,var(--fg) 20%);border-color:color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent)}
+.tabs.drag .hl{transition:transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;background:transparent;color:var(--fg);cursor:pointer;border-radius:24px;min-width:0;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tab:focus{outline:0}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .15s}
 .tab span{font-size:.64rem;line-height:1.1;color:var(--muted);white-space:nowrap;transition:color .15s}
-.tab[aria-selected="true"] svg{stroke-width:2.4}
-.tab[aria-selected="true"] span{color:var(--fg);font-weight:600}
+.tab[aria-selected="true"] svg,.tab.pv svg{stroke-width:2.4}
+.tab[aria-selected="true"] span,.tab.pv span{color:var(--fg);font-weight:600}
+.tabs.drag .tab[aria-selected="true"]:not(.pv) span{color:var(--muted);font-weight:400}
+.tabs.drag .tab[aria-selected="true"]:not(.pv) svg{stroke-width:1.7}
+.nativeOnly{display:none!important}
+html.native .nativeOnly{display:flex!important}
+.upbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.upbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .15s}
+.tab.has-upd::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bar-solid)}
+.nw{white-space:nowrap}
+.used{font-size:.84rem;min-width:13rem;text-align:left}
+.used small{color:var(--muted)}
+/* di aplikasi Android: dokumen tidak pernah menggulir, hanya .wrap; bar tidak bisa naik-turun */
+html.native,html.native body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html.native body{padding:0}
+html.native .wrap{position:absolute;inset:0;max-width:none;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+html.native .wrap>main{max-width:900px;margin:0 auto}
+html.native .tabbar{position:absolute}
+html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:40}
 @media (max-width:520px){.lines{grid-template-columns:1fr}.bahr>.ar{font-size:1.7rem}}
-@media (prefers-reduced-motion:reduce){.hl,.page.in-r,.page.in-l{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.hl,.tabs,.page.in-r,.page.in-l{transition:none;animation:none}}
 </style>
+<script>try{if(window.TaqtiNative)document.documentElement.classList.add('native');}catch(e){}</script>
 
 <div class="wrap">
 <main>
@@ -260,9 +283,16 @@ input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;bord
   </section>
   <section class="panel">
     <div class="setcol"><b>Harakat AI</b>
-      <small class="hint" id="aiStatus">Memeriksa ketersediaan…</small>
-      <div class="segm claudeOnly" id="segAi"><button type="button" data-v="quick" aria-pressed="false">Cepat</button><button type="button" data-v="default" aria-pressed="false">Seimbang</button><button type="button" data-v="complex" aria-pressed="false">Cermat</button></div>
-      <small class="hint claudeOnly">Cepat paling singkat, Cermat paling teliti untuk kalimat rumit. Pemakaian dihitung ke akun Claude Anda dan Claude meminta izin saat pertama dipakai.</small></div>
+      <small class="hint" id="aiStatus">Memuat model…</small>
+      <small class="hint">Model dilatih dari teks Arab berharakat (hadis dan Al-Qur'an) dan berjalan penuh di perangkat. Hasilnya bisa keliru pada syair, jadi periksa sebelum dipakai.</small></div>
+  </section>
+  <section class="panel nativeOnly" id="updPanel">
+    <div class="setcol"><b>Pembaruan aplikasi</b>
+      <small class="hint" id="updVer">Memeriksa versi…</small>
+      <small class="hint" id="updMsg" role="status"></small>
+      <div class="upbar" id="updBar" hidden><i id="updFill"></i></div>
+      <div class="row"><button class="btn small" id="updBtn" type="button">Periksa pembaruan</button><button class="btn small ghost" id="updCancel" type="button" hidden>Batal</button></div></div>
+    <div class="setrow"><span><b>Periksa otomatis</b><small>Memeriksa pembaruan sekali setiap aplikasi dibuka.</small></span><input type="checkbox" class="sw" id="sAuto" role="switch" aria-label="Periksa pembaruan otomatis"></div>
   </section>
   <section class="panel">
     <div class="setrow"><span><b>Hapus riwayat</b><small>Riwayat tersimpan di peramban ini saja.</small></span><button class="tgl" id="sHist" type="button">Hapus</button></div>

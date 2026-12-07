@@ -24,7 +24,7 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   --accent:var(--acc-l); --accent-fg:var(--accf-l); --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
   --sabab:#1f5fa8; --sabab-bg:#dce9f7; --watad:#8a5200; --watad-bg:#fbe9c9; --fasila:#7a3a9a; --fasila-bg:#eddcf5;
   --warn:#9a3412; --warn-bg:#fde8dc; --ok:#17663a; --ok-bg:#dcf1e4;
-  --bar-bg:rgba(250,248,243,.88); --bar-hl:#dfdacd; --bar-shadow:0 4px 18px rgba(30,25,10,.16);
+  --bar-bg:rgba(250,248,243,.88); --bar-solid:#f9f7f2; --bar-hl:#dfdacd; --bar-shadow:0 4px 18px rgba(30,25,10,.16);
   --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --ar:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -34,14 +34,14 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
   --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
-  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}}
+  --bar-bg:rgba(31,33,39,.9); --bar-solid:#1f2127; --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#09090b; --surface:#181a20; --surface2:#252830; --fg:#ece9e1; --muted:#9a9ca6; --line:#2b2e37;
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7db4ee; --sabab-bg:#1a2f47; --watad:#f0b45c; --watad-bg:#3a2b12; --fasila:#cf9be6; --fasila-bg:#331f40;
   --warn:#f4a27a; --warn-bg:#3b2013; --ok:#7fd4a0; --ok-bg:#16331f;
-  --bar-bg:rgba(31,33,39,.9); --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}
-*{box-sizing:border-box}
+  --bar-bg:rgba(31,33,39,.9); --bar-solid:#1f2127; --bar-hl:#3a3e49; --bar-shadow:0 4px 18px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui);padding-block:12px calc(104px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:900px;margin:0 auto}
 .ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate}
@@ -194,19 +194,42 @@ th{font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;
 .swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .swatch[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
 input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
-/* tab bar (floating pill, sliding highlight) */
-.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30}
-.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-.hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1)}
-.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;background:transparent;color:var(--fg);cursor:pointer;border-radius:24px;min-width:0}
+/* tab bar (floating pill, sliding highlight; tahan lalu geser seperti iOS 26) */
+.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30;transform:translateZ(0)}
+.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .26s cubic-bezier(.3,1.35,.4,1)}
+.tabs.lift{transform:scale(1.035)}
+.hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);border:1px solid transparent;transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1),transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s}
+.tabs.lift .hl{transform:scale(1.13,1.2);background:color-mix(in srgb,var(--bar-hl) 80%,var(--fg) 20%);border-color:color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent)}
+.tabs.drag .hl{transition:transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;background:transparent;color:var(--fg);cursor:pointer;border-radius:24px;min-width:0;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tab:focus{outline:0}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .15s}
 .tab span{font-size:.64rem;line-height:1.1;color:var(--muted);white-space:nowrap;transition:color .15s}
-.tab[aria-selected="true"] svg{stroke-width:2.4}
-.tab[aria-selected="true"] span{color:var(--fg);font-weight:600}
+.tab[aria-selected="true"] svg,.tab.pv svg{stroke-width:2.4}
+.tab[aria-selected="true"] span,.tab.pv span{color:var(--fg);font-weight:600}
+.tabs.drag .tab[aria-selected="true"]:not(.pv) span{color:var(--muted);font-weight:400}
+.tabs.drag .tab[aria-selected="true"]:not(.pv) svg{stroke-width:1.7}
+.nativeOnly{display:none!important}
+html.native .nativeOnly{display:flex!important}
+.upbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.upbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .15s}
+.tab.has-upd::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bar-solid)}
+.nw{white-space:nowrap}
+.used{font-size:.84rem;min-width:13rem;text-align:left}
+.used small{color:var(--muted)}
+/* di aplikasi Android: dokumen tidak pernah menggulir, hanya .wrap; bar tidak bisa naik-turun */
+html.native,html.native body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html.native body{padding:0}
+html.native .wrap{position:absolute;inset:0;max-width:none;margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+html.native .wrap>main{max-width:900px;margin:0 auto}
+html.native .tabbar{position:absolute}
+html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:40}
 @media (max-width:520px){.lines{grid-template-columns:1fr}.bahr>.ar{font-size:1.7rem}}
-@media (prefers-reduced-motion:reduce){.hl,.page.in-r,.page.in-l{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.hl,.tabs,.page.in-r,.page.in-l{transition:none;animation:none}}
 </style></head><body>
+<script>try{if(window.TaqtiNative)document.documentElement.classList.add('native');}catch(e){}</script>
 
 <div class="wrap">
 <main>
@@ -273,9 +296,16 @@ input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;bord
   </section>
   <section class="panel">
     <div class="setcol"><b>Harakat AI</b>
-      <small class="hint" id="aiStatus">Memeriksa ketersediaan…</small>
-      <div class="segm claudeOnly" id="segAi"><button type="button" data-v="quick" aria-pressed="false">Cepat</button><button type="button" data-v="default" aria-pressed="false">Seimbang</button><button type="button" data-v="complex" aria-pressed="false">Cermat</button></div>
-      <small class="hint claudeOnly">Cepat paling singkat, Cermat paling teliti untuk kalimat rumit. Pemakaian dihitung ke akun Claude Anda dan Claude meminta izin saat pertama dipakai.</small></div>
+      <small class="hint" id="aiStatus">Memuat model…</small>
+      <small class="hint">Model dilatih dari teks Arab berharakat (hadis dan Al-Qur'an) dan berjalan penuh di perangkat. Hasilnya bisa keliru pada syair, jadi periksa sebelum dipakai.</small></div>
+  </section>
+  <section class="panel nativeOnly" id="updPanel">
+    <div class="setcol"><b>Pembaruan aplikasi</b>
+      <small class="hint" id="updVer">Memeriksa versi…</small>
+      <small class="hint" id="updMsg" role="status"></small>
+      <div class="upbar" id="updBar" hidden><i id="updFill"></i></div>
+      <div class="row"><button class="btn small" id="updBtn" type="button">Periksa pembaruan</button><button class="btn small ghost" id="updCancel" type="button" hidden>Batal</button></div></div>
+    <div class="setrow"><span><b>Periksa otomatis</b><small>Memeriksa pembaruan sekali setiap aplikasi dibuka.</small></span><input type="checkbox" class="sw" id="sAuto" role="switch" aria-label="Periksa pembaruan otomatis"></div>
   </section>
   <section class="panel">
     <div class="setrow"><span><b>Hapus riwayat</b><small>Riwayat tersimpan di peramban ini saja.</small></span><button class="tgl" id="sHist" type="button">Hapus</button></div>
@@ -943,6 +973,95 @@ function wordsTextFromItems(items,path){
   return out;
 }
 
+/* ===== Tashkeel offline: model BiGRU kecil, jalan di perangkat (tanpa API, tanpa internet) ===== */
+const TK=(function(){
+  const LET=new Set('ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي');
+  const PUN=new Set(' ،.؟!:؛()«»"-');
+  const HAR=['','َ','ُ','ِ','ْ','ً','ٌ','ٍ'];
+  const SHD='ّ';
+  let M=null;
+  function f16(h){const s=(h&0x8000)?-1:1,e=(h>>10)&31,m=h&1023;if(e===0)return s*Math.pow(2,-14)*(m/1024);if(e===31)return m?NaN:s*Infinity;return s*Math.pow(2,e-15)*(1+m/1024);}
+  function parse(buf){
+    const dv=new DataView(buf);const hl=dv.getUint32(0,true);
+    const hdr=JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf,4,hl)));
+    const base=4+hl;const T={};
+    for(const k in hdr.t){const [shape,off,n]=hdr.t[k];const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=f16(dv.getUint16(base+off+i*2,true));T[k]={shape,a};}
+    const idx={};hdr.vocab.forEach((c,i)=>{idx[c]=i;});
+    M={T,idx,H:hdr.H,E:hdr.E,V:hdr.vocab.length};
+    return M;
+  }
+  const sig=x=>1/(1+Math.exp(-x));
+  function gru(x,Tn,D,w,rev,H){
+    const wx=w.wx.a,wh=w.wh.a,b=w.b.a,G=3*H;
+    const out=new Float32Array(Tn*H),h=new Float32Array(H),xt=new Float32Array(G),hh=new Float32Array(G);
+    for(let s=0;s<Tn;s++){
+      const t=rev?Tn-1-s:s;
+      for(let j=0;j<G;j++)xt[j]=b[j];
+      for(let d=0;d<D;d++){const v=x[t*D+d];if(v===0)continue;const o=d*G;for(let j=0;j<G;j++)xt[j]+=v*wx[o+j];}
+      hh.fill(0);
+      for(let d=0;d<H;d++){const v=h[d];if(v===0)continue;const o=d*G;for(let j=0;j<G;j++)hh[j]+=v*wh[o+j];}
+      for(let j=0;j<H;j++){
+        const r=sig(xt[j]+hh[j]),z=sig(xt[H+j]+hh[H+j]),n=Math.tanh(xt[2*H+j]+r*hh[2*H+j]);
+        h[j]=(1-z)*n+z*h[j];
+      }
+      out.set(h,t*H);
+    }
+    return out;
+  }
+  /* prediksi kelas (0..15) untuk deretan karakter dasar */
+  function predict(chars){
+    const {T,idx,H,E}=M;const n=chars.length;
+    let x=new Float32Array(n*E);const emb=T.emb.a;
+    for(let i=0;i<n;i++){const id=idx[chars[i]]!==undefined?idx[chars[i]]:1;for(let e=0;e<E;e++)x[i*E+e]=emb[id*E+e];}
+    let D=E;
+    for(let l=0;l<2;l++){
+      const f=gru(x,n,D,{wx:T[`l${l}f/wx`],wh:T[`l${l}f/wh`],b:T[`l${l}f/b`]},false,H);
+      const b=gru(x,n,D,{wx:T[`l${l}b/wx`],wh:T[`l${l}b/wh`],b:T[`l${l}b/b`]},true,H);
+      const y=new Float32Array(n*2*H);
+      for(let i=0;i<n;i++){y.set(f.subarray(i*H,(i+1)*H),i*2*H);y.set(b.subarray(i*H,(i+1)*H),i*2*H+H);}
+      x=y;D=2*H;
+    }
+    const ow=T['out_w'].a,ob=T['out_b'].a,C=16,res=new Array(n);
+    for(let i=0;i<n;i++){
+      let best=-1,bv=-1e30;
+      for(let c=0;c<C;c++){let v=ob[c];for(let d=0;d<D;d++)v+=x[i*D+d]*ow[d*C+c];if(v>bv){bv=v;best=c;}}
+      res[i]=best;
+    }
+    return res;
+  }
+  const isMark=c=>(c>='ً'&&c<='ْ')||c==='ٰ'||c==='ٓ'||c==='ٔ'||c==='ٕ';
+  /* teks -> teks berharakat. Harakat yang sudah ada dipertahankan; huruf tanpa tanda diisi model. */
+  function run(text){
+    const src=Array.from(text.normalize('NFC'));
+    const units=[];let i=0;
+    while(i<src.length){
+      const ch=src[i];
+      const lt=ch==='ٱ'?'ا':ch;
+      if(LET.has(lt)||ch==='ٱ'){
+        let j=i+1,marks='';while(j<src.length&&isMark(src[j])){marks+=src[j];j++;}
+        units.push({ch,base:lt,marks,letter:true});i=j;
+      }else{units.push({ch,base:PUN.has(ch)?ch:(ch==='\n'?' ':' '),marks:'',letter:false});i++;}
+    }
+    // deret karakter untuk model: spasi beruntun dilipat (sama seperti saat latihan), Tatweel dilewati
+    const chars=[];
+    units.forEach(u=>{
+      if(u.ch==='\u0640'){u.mi=-1;return;}
+      if(!u.letter&&u.base===' '&&(chars.length===0||chars[chars.length-1]===' ')){u.mi=-1;return;}
+      u.mi=chars.length;chars.push(u.base);
+    });
+    const cls=chars.length?predict(chars):[];
+    let out='';
+    units.forEach(u=>{
+      if(!u.letter||u.mi<0){out+=u.ch;return;}
+      if(/[\u064b-\u0652]/.test(u.marks)){out+=u.ch+u.marks;return;}
+      const c=cls[u.mi],h=c%8,sh=c>=8;
+      out+=u.ch+u.marks+(sh?SHD:'')+HAR[h];
+    });
+    return out;
+  }
+  return {parse,load:buf=>parse(buf),run,predict,get ready(){return !!M;}};
+})();
+
 </script>
 <script>
 (function(){
@@ -974,7 +1093,7 @@ const PRESETS=[
 const mem={};
 function sget(k,def){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v);}catch(e){}return k in mem?mem[k]:def;}
 function sput(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',aiTier:'default'},sget('taqti.set.v1',{}));
+const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',autoUpd:true},sget('taqti.set.v1',{}));
 const saveSet=()=>sput('taqti.set.v1',SET);
 let HIST=sget('taqti.hist.v1',null);
 const saveHist=()=>sput('taqti.hist.v1',HIST);
@@ -1179,6 +1298,18 @@ function buildLib(){
     ${B.variants.map(V=>`<div class="var"><div><b class="ar" lang="ar">${esc(V.lab)}</b></div><div class="wz ar" lang="ar">${esc(V.feet.join(' '))}</div>
       <div class="aj">${V.arud.map(a=>`<div><span class="hint">ʿarūḍ</span> <span class="ar" lang="ar">${esc(a.n)}</span> <span class="hint">· ḍarb</span> <span class="ar" lang="ar">${esc(a.darb.map(d=>d.n).join('، '))}</span></div>`).join('')}</div></div>`).join('')}
     ${pi>=0?`<div class="row"><button type="button" class="btn small" data-try="${pi}">Uji bait</button></div>`:''}</div></details>`;}).join('');
+  const ROLE={'حشو':'ḥashw','عروض':'ʿarūḍ','ضرب':'ḍarb'};
+  const fmap={};
+  BAHRS.forEach(B=>B.variants.forEach(V=>{const n=V.feet.length;V.feet.forEach((fk,i)=>{
+    const add=(ops,role)=>{const f=buildForm(fk,ops);if(!f)return;const id=fk+'|'+ops.join('+');const m=fmap[id]||(fmap[id]={k:fk,f,u:{}});(m.u[B.ar]=m.u[B.ar]||new Set()).add(role);};
+    if(i<n-1)((V.hashw&&V.hashw[i])||[[]]).forEach(o=>add(o,'حشو'));
+    else V.arud.forEach(a=>{add(a.ops,'عروض');a.darb.forEach(d=>add(d.ops,'ضرب'));});
+  });}));
+  const nForms=Object.keys(fmap).length;
+  const formSecs=Object.keys(FOOT).map(k=>{
+    const rows=Object.values(fmap).filter(m=>m.k===k).sort((a,b)=>a.f.ops.length-b.f.ops.length||a.f.bits.length-b.f.bits.length);
+    if(!rows.length)return '';
+    return `<details class="bh"><summary><span class="ar" lang="ar">${esc(FOOT[k].ar)}</span><span class="pill">${rows.length} bentuk</span></summary><div class="bb"><div class="tblwrap"><table><thead><tr><th>Bentuk</th><th>Perubahan</th><th>Ramz</th><th>Dipakai di</th></tr></thead><tbody>${rows.map(m=>`<tr><td class="ar nw" lang="ar">${esc(m.f.name)}</td><td class="ar nw" lang="ar">${esc(m.f.ops.length?m.f.ops.join(' + '):'سالم')}${m.f.ops.length?'<br><small>'+esc(m.f.label)+'</small>':''}</td><td class="nw"><span class="rzv" data-lib-ramz="${esc(m.f.bits)}"></span></td><td class="used">${Object.keys(m.u).map(b=>'<div><span class="ar" lang="ar">'+esc(b)+'</span> <small>'+[...m.u[b]].map(r=>ROLE[r]).join(', ')+'</small></div>').join('')}</td></tr>`).join('')}</tbody></table></div></div></details>`;}).join('');
   const g=(k)=>Object.keys(OPMETA).filter(x=>OPMETA[x].kind===k);
   const SUBN={'مفرد':'tunggal','مزدوج':'ganda','نقص':'pengurangan','زيادة':'penambahan'};
   const row=x=>`<tr><td class="ar" lang="ar">${esc(x)}</td><td class="ar" lang="ar">${esc(OPMETA[x].pt)}</td><td>${esc(SUBN[OPMETA[x].sub]||'')}</td><td>${esc(OPMETA[x].id)}</td><td class="ar" lang="ar">${esc(OPMETA[x].base)}</td></tr>`;
@@ -1186,6 +1317,7 @@ function buildLib(){
   $('lib').innerHTML=`
    <div class="sec">16 bahr</div>${bahrs}
    <div class="sec">8 tafʿīlah dasar (aṣl)</div><div class="tgrid">${feetCards}</div>
+   <div class="sec">Bentuk turunan tafʿīlah (${nForms} bentuk di 16 bahr)</div><p class="hint" style="margin:0 0 8px">Semua bentuk tafʿīlah yang muncul pada tabel 16 bahr, lengkap dengan ramz dan letak pemakaiannya.</p>${formSecs}
    <div class="sec">Unsur pembentuk tafʿīlah</div>
    <section class="panel gl"><ul>
     <li><b>Sabab khafīf</b>: dua huruf, berharakat lalu sukun (10), misalnya <span class="ar" lang="ar">لُنْ</span>.</li>
@@ -1206,7 +1338,6 @@ function fillLibRamz(){document.querySelectorAll('[data-lib-ramz]').forEach(el=>
 function syncSettingsUI(){
   document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.theme)));
   document.querySelectorAll('#segRamz button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.ramz)));
-  document.querySelectorAll('#segAi button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.aiTier)));
   $('sRel').checked=SET.relaxed;$('sSil').checked=SET.silah;
   document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed',String(s.dataset.k===SET.accent)));
   const cu=$('custom');if(cu&&/^#[0-9a-f]{6}$/i.test(SET.accent))cu.value=SET.accent;
@@ -1226,8 +1357,9 @@ const pageEls=TABS.map(n=>$('p-'+n));
 const hl=$('hl');
 const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rectOf(i){const b=tabEls[i];return {l:b.offsetLeft,r:b.offsetLeft+b.offsetWidth};}
-let hlT=null;
+let hlT=null,g=null;
 function moveHL(from,to,animate){
+  if(g&&g.on&&from<0)return;
   const t=rectOf(to);
   const setR=(l,r)=>{hl.style.left=l+'px';hl.style.width=(r-l)+'px';};
   if(!animate||from<0||reduce){hl.style.transition='none';setR(t.l,t.r);void hl.offsetWidth;hl.style.transition='';return;}
@@ -1243,13 +1375,59 @@ function go(i,opt){
   pageEls.forEach((p,k)=>{p.hidden=k!==i;p.classList.remove('in-r','in-l');});
   if(prev>=0&&!reduce){pageEls[i].classList.add(dir);}
   tabEls.forEach((t,k)=>{t.setAttribute('aria-selected',String(k===i));t.tabIndex=k===i?0:-1;});
-  moveHL(prev,i,prev>=0);
+  if(!opt.noHl)moveHL(prev,i,prev>=0);
   cur=i;
-  if(prev>=0)window.scrollTo(0,0);
+  if(prev>=0){const sc=document.querySelector('.wrap');if(sc)sc.scrollTop=0;window.scrollTo(0,0);}
   if(opt.push!==false&&location.hash!=='#'+TABS[i]){try{location.hash=TABS[i];}catch(e){}}
   if(TABS[i]==='riwayat')renderHist();
 }
 function fromHash(){const h=(location.hash||'').replace('#','');const i=TABS.indexOf(h);return i<0?0:i;}
+/* tahan lalu geser pada bar (gaya iOS 26): sorotan terangkat dan mengikuti jari, lepas untuk pindah */
+const tabsEl=$('tabs');
+let holdT=null,suppress=false;
+function tabAt(x){const r=tabsEl.getBoundingClientRect();let best=0,bd=1e9;tabEls.forEach((b,i)=>{const c=r.left+b.offsetLeft+b.offsetWidth/2;const d=Math.abs(x-c);if(d<bd){bd=d;best=i;}});return best;}
+function follow(x){
+  const r=tabsEl.getBoundingClientRect();const a=rectOf(0),z=rectOf(TABS.length-1),w=rectOf(0).r-rectOf(0).l;
+  let l=x-r.left-w/2;l=Math.max(a.l,Math.min(z.r-w,l));
+  hl.style.left=l+'px';hl.style.width=w+'px';
+}
+function preview(i){tabEls.forEach((t,k)=>t.classList.toggle('pv',k===i));}
+function buzz(){try{if(navigator.vibrate)navigator.vibrate(5);}catch(e){}}
+function dragStart(){
+  if(!g||g.on)return;g.on=true;clearTimeout(hlT);
+  try{tabsEl.setPointerCapture(g.id);}catch(e){}
+  hl.style.transition='left .14s ease,width .14s ease,transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s';
+  tabsEl.classList.add('lift');
+  follow(g.x);preview(g.idx);buzz();
+  setTimeout(()=>{if(g&&g.on){hl.style.transition='';tabsEl.classList.add('drag');}},150);
+}
+function dragEnd(commit){
+  clearTimeout(holdT);
+  if(!g)return;const was=g.on,idx=g.idx;g=null;
+  if(!was)return;
+  suppress=true;setTimeout(()=>{suppress=false;},60);
+  tabsEl.classList.remove('lift','drag');hl.style.transition='';preview(-1);
+  const target=commit?idx:cur;
+  if(commit&&target!==cur){go(target,{noHl:true});}
+  const t=rectOf(target);hl.style.left=t.l+'px';hl.style.width=(t.r-t.l)+'px';
+}
+tabsEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  clearTimeout(holdT);
+  g={id:e.pointerId,x:e.clientX,sx:e.clientX,on:false,idx:tabAt(e.clientX)};
+  holdT=setTimeout(dragStart,170);
+});
+tabsEl.addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  g.x=e.clientX;
+  if(!g.on){if(Math.abs(e.clientX-g.sx)>8)dragStart();else return;}
+  if(g.on){follow(e.clientX);const i=tabAt(e.clientX);if(i!==g.idx){g.idx=i;preview(i);buzz();}}
+});
+tabsEl.addEventListener('pointerup',e=>{if(g&&e.pointerId===g.id)dragEnd(true);else{clearTimeout(holdT);g=null;}});
+tabsEl.addEventListener('pointercancel',()=>dragEnd(false));
+tabsEl.addEventListener('lostpointercapture',()=>{if(g&&g.on)dragEnd(true);});
+tabsEl.addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();}},true);
+tabsEl.addEventListener('contextmenu',e=>e.preventDefault());
 /* swipe between tabs */
 let sx=0,sy=0,sOk=false;
 document.addEventListener('touchstart',e=>{
@@ -1267,7 +1445,6 @@ document.addEventListener('click',e=>{
   if(t.id==='ai'||t.id==='warnAi'){aiHarakat();return;}
   if(t.id==='aiStop'){if(aiCtl)aiCtl.abort();return;}
   if(t.id==='aiUndo'){if(aiPrev!==null){$('src').value=aiPrev;aiPrev=null;analyzeAll(false);$('aiNote').hidden=true;}return;}
-  if(t.closest('#segAi')){SET.aiTier=t.dataset.v;saveSet();syncSettingsUI();return;}
   if(t.classList.contains('chip')){const p=PRESETS[+t.dataset.i];$('src').value=p[1]+' * '+p[2];$('mode').value='bayt';$('isKit').checked=false;setChip(+t.dataset.i);analyzeAll(true);return;}
   if(t.dataset.alt){const [k,i]=t.dataset.alt.split(':').map(Number);S[k].sel=i;render();const el=$('b'+k);if(el)el.scrollIntoView({block:'nearest'});return;}
   if(t.dataset.copy){copyText(copyOf(+t.dataset.copy));return;}
@@ -1306,39 +1483,15 @@ window.addEventListener('hashchange',()=>go(fromHash(),{push:false}));
 window.addEventListener('resize',()=>moveHL(-1,cur,false));
 if(window.ResizeObserver)new ResizeObserver(()=>{if(cur>=0)moveHL(-1,cur,false);}).observe($('tabs'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur>=0)moveHL(-1,cur,false);});
-/* ---------- AI harakat (Claude via the sample capability) ---------- */
-let SAMPLE=null,aiCtl=null;
-const AI_ERR={appcheck:'App Check menolak permintaan. Daftarkan token debug di Firebase Console (App Check, Manage debug tokens).',not_granted:'Izin memakai Claude belum diberikan untuk halaman ini. Aktifkan lewat menu Izin halaman.',sampling_disabled:'Claude tidak tersedia untuk akun ini.',rate_limited:'Terlalu sering atau batas pemakaian Claude tercapai. Coba lagi nanti.',session_expired:'Sesi berakhir. Masuk lagi lalu coba kembali.',invalid_json:'Jawaban AI tidak terbaca. Coba lagi.',refused:'AI menolak memproses teks ini.',empty_completion:'AI tidak memberi jawaban. Coba lagi.',upstream_error:'Gangguan sementara. Coba lagi.',prompt_too_large:'Teks terlalu panjang. Kurangi jumlah baris.'};
-const AI_PROMPT=`You are an expert in Classical Arabic grammar (naḥw and ṣarf) and Arabic poetry. Add complete and correct tashkīl (vowel marks) to every line of Arabic text in the JSON array at the end of this message.
-
-Rules:
-1. Change nothing but diacritics. Never add, remove, replace or reorder letters or words. Keep spaces and separator symbols such as * exactly as given.
-2. Follow the grammar of the sentence: correct iʿrāb of case endings (including the last word of the line, in full non-pausal form with tanwīn where the word is indefinite and nunated), correct verb patterns and voice, correct idāfa and noun/adjective agreement. Do not bend any vowel to fit a poetic meter.
-3. Put fatḥa, ḍamma or kasra on every vowelled consonant. Put sukūn on every silent consonant, but leave the long-vowel letters unmarked (ا after fatḥa, و after ḍamma, ي after kasra). Mark doubled letters with shadda plus their vowel. Write tanwīn as usual (كِتَابًا، كِتَابٌ، كِتَابٍ).
-4. For the definite article ال: do not mark the hamzat al-waṣl alif; give the lām a sukūn before a moon letter, and give a sun letter a shadda after the article with no sukūn on the lām.
-5. Keep existing diacritics when they are correct, and fix them only when they are plainly wrong.
-
-Reply with only a JSON array of strings, with exactly the same number of items and the same order as the input, each item being the fully vocalized line.
-
-Input:
-`;
+/* ---------- Harakat AI: model buatan sendiri, berjalan di perangkat (tanpa API, tanpa internet) ---------- */
+let SAMPLE=null,aiCtl=null,tkLoad=null;
 const skel=s=>String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ٱ/g,'ا').replace(/\s+/g,'');
-
-/* native bridge: inside the Android app, Gemini runs in Kotlin and answers through window.TaqtiNative */
-const hasNative=()=>!!(window.TaqtiNative&&typeof window.TaqtiNative.harakat==='function');
-const NATIVE_CB={};
-window.__taqtiAiResult=function(id,ok,payload){const f=NATIVE_CB[id];if(f)f(ok,payload);};
-function nativeHarakat(lines,signal){
-  return new Promise((resolve,reject)=>{
-    if(signal&&signal.aborted){reject({code:'cancelled'});return;}
-    const id='h'+Date.now()+Math.random().toString(36).slice(2,6);
-    let onAbort=null;
-    const done=(ok,payload)=>{delete NATIVE_CB[id];if(signal&&onAbort)signal.removeEventListener('abort',onAbort);if(ok)resolve(payload);else reject(payload);};
-    if(signal){onAbort=()=>done(false,{code:'cancelled'});signal.addEventListener('abort',onAbort);}
-    NATIVE_CB[id]=done;
-    try{window.TaqtiNative.harakat(id,JSON.stringify(lines));}catch(e){done(false,{code:'upstream_error'});}
-  });
+function loadModel(){
+  if(TK.ready)return Promise.resolve();
+  if(!tkLoad)tkLoad=fetch('model.bin').then(r=>{if(!r.ok)throw new Error('model');return r.arrayBuffer();}).then(buf=>{TK.load(buf);}).catch(e=>{tkLoad=null;throw e;});
+  return tkLoad;
 }
+const tick=()=>new Promise(r=>setTimeout(r,0));
 function aiBusy(on){
   $('ai').disabled=on||$('isKit').checked;
   $('ai').textContent=on?'Menambahkan harakat…':'Harakat AI';
@@ -1354,34 +1507,94 @@ async function aiHarakat(){
   if(!SAMPLE||aiCtl)return;
   const raw=$('src').value;const rows=raw.split('\n');const idx=[];rows.forEach((r,i)=>{if(r.trim())idx.push(i);});
   if(!idx.length){toast('Tulis syair dulu');return;}
-  if(idx.length>40){toast('Maksimal 40 baris per proses');return;}
+  if(idx.length>60){toast('Maksimal 60 baris per proses');return;}
   const lines=idx.map(i=>rows[i].trim());
   aiCtl=new AbortController();aiBusy(true);$('aiNote').hidden=true;
   try{
-    const out=SAMPLE.native?await nativeHarakat(lines,aiCtl.signal):await SAMPLE.json(AI_PROMPT+JSON.stringify(lines),{modelTier:SET.aiTier,signal:aiCtl.signal});
-    if(!Array.isArray(out)||out.length!==lines.length)throw {code:'invalid_json'};
+    await loadModel();
+    const out=[];
+    for(const l of lines){if(aiCtl.signal.aborted)return;await tick();out.push(TK.run(l));}
     let bad=0,changed=0;
     const res=lines.map((l,k)=>{const o=typeof out[k]==='string'?out[k].trim():'';if(o&&skel(o)===skel(l)){if(o!==l)changed++;return o;}bad++;return l;});
-    if(!changed){aiShow(bad?'AI mengubah huruf pada '+bad+' baris, jadi teks dibiarkan apa adanya.':'Harakat sudah sesuai, tidak ada yang diubah.',false);return;}
+    if(!changed){aiShow(bad?'Hasil model tidak cocok dengan hurufnya pada '+bad+' baris, jadi teks dibiarkan apa adanya.':'Harakat sudah lengkap, tidak ada yang diubah.',false);return;}
     aiPrev=raw;idx.forEach((ri,k)=>{rows[ri]=res[k];});
     $('src').value=rows.join('\n');setChip(-1);
     analyzeAll(true);
-    aiShow('Harakat ditambahkan AI sesuai kaidah naḥw dan ṣarf. Periksa sebelum dipakai.'+(bad?' '+bad+' baris dibiarkan karena AI mengubah hurufnya.':''),true);
+    aiShow('Harakat ditambahkan oleh model bawaan. Model ini belajar dari pola teks Arab berharakat dan bisa keliru pada syair, jadi periksa dan perbaiki sebelum dipakai.'+(bad?' '+bad+' baris dibiarkan.':''),true);
   }catch(e){
-    if(e&&e.code==='cancelled')return;
-    aiShow((e&&(AI_ERR[e.code]||e.message))||'Harakat AI gagal. Coba lagi.',false);
-    if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){$('ai').hidden=true;$('aiStatus').textContent=AI_ERR[e.code];}
+    aiShow(e&&e.message==='model'?'Model harakat tidak bisa dimuat.':'Harakat AI gagal. Coba lagi.',false);
   }finally{aiCtl=null;aiBusy(false);}
 }
 function initAi(){
-  if(hasNative()){SAMPLE={native:true};$('ai').hidden=false;aiBusy(false);$('aiStatus').textContent='Tersedia. Gemini berjalan di dalam aplikasi ini.';document.querySelectorAll('.claudeOnly').forEach(el=>{el.hidden=true;});const an=$('aboutNote');if(an)an.textContent='Aplikasi TAQTI\'. Riwayat dan pengaturan tersimpan di perangkat ini. Harakat AI memakai Gemini lewat Firebase di dalam aplikasi.';return;}
-  const c=window.claude;
-  if(!c||typeof c.use!=='function'){$('aiStatus').textContent='Tidak tersedia di tampilan ini. Buka halaman ini di claude.ai.';return;}
-  c.use('sample').then(s=>{
-    SAMPLE=s||null;
-    if(SAMPLE){$('ai').hidden=false;aiBusy(false);$('aiStatus').textContent='Tersedia. Tombol Harakat AI ada di tab Taqti\'.';}
-    else $('aiStatus').textContent='Tidak tersedia di tampilan ini. Buka halaman ini di claude.ai.';
-  },()=>{$('aiStatus').textContent='Tidak tersedia di tampilan ini.';});
+  SAMPLE={local:true};$('ai').hidden=false;aiBusy(false);
+  $('aiStatus').textContent='Memuat model…';
+  loadModel().then(()=>{$('aiStatus').textContent='Siap. Model buatan sendiri, berjalan di perangkat ini tanpa internet dan tanpa API.';},()=>{SAMPLE=null;$('ai').hidden=true;$('aiStatus').textContent='Model harakat tidak ditemukan di berkas ini.';});
+}
+/* ---------- pembaruan aplikasi (hanya di Android) ---------- */
+const NAT=(window.TaqtiNative&&typeof window.TaqtiNative.updCheck==='function')?window.TaqtiNative:null;
+const UPD_CB={};
+window.__taqtiUpd=function(id,ev,p){const f=UPD_CB[id];if(f)f(ev,p);};
+function natCall(method,arg,onProg){
+  return new Promise(resolve=>{
+    const id='u'+Date.now()+Math.random().toString(36).slice(2,6);
+    UPD_CB[id]=(ev,p)=>{if(ev==='progress'){if(onProg)onProg(p);return;}delete UPD_CB[id];resolve(p);};
+    try{if(arg===undefined)NAT[method](id);else NAT[method](id,arg);}catch(e){delete UPD_CB[id];resolve({ok:false,message:'Fitur ini tidak tersedia.'});}
+  });
+}
+const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+let UPD={st:'idle',latest:null,busy:false};
+function updUI(){
+  const btn=$('updBtn'),msg=$('updMsg'),bar=$('updBar'),can=$('updCancel');
+  const L=UPD.latest;
+  bar.hidden=UPD.st!=='downloading';can.hidden=UPD.st!=='downloading';
+  btn.disabled=UPD.st==='checking'||UPD.st==='downloading';
+  btn.textContent={idle:'Periksa pembaruan',checking:'Memeriksa…',uptodate:'Periksa lagi',available:'Unduh dan pasang'+(L&&L.size?' ('+mb(L.size)+')':''),downloading:'Mengunduh…',ready:'Pasang sekarang',error:'Coba lagi'}[UPD.st];
+  tabEls[3].classList.toggle('has-upd',UPD.st==='available'||UPD.st==='ready');
+}
+function updSay(t){$('updMsg').textContent=t;}
+async function updCheck(silent){
+  if(!NAT||UPD.busy)return;
+  UPD.busy=true;UPD.st='checking';updUI();if(!silent)updSay('');
+  const r=await natCall('updCheck');
+  UPD.busy=false;
+  if(!r||!r.ok){UPD.st=silent?'idle':'error';updUI();if(!silent)updSay((r&&r.message)||'Gagal memeriksa pembaruan.');return;}
+  UPD.latest=r.latest;
+  if(r.newer){
+    UPD.st='available';updUI();
+    const note=(r.latest.notes||'').split('\n')[0].slice(0,140);
+    updSay('Pembaruan tersedia: build '+r.latest.code+(note?' ('+note+')':'')+'. Terpasang: build '+r.current.code+'.');
+    if(silent)toast('Pembaruan tersedia di Pengaturan');
+  }else{UPD.st='uptodate';updUI();updSay('Sudah versi terbaru (build '+r.current.code+').');}
+}
+async function updGet(){
+  if(!NAT||UPD.busy||!UPD.latest)return;
+  UPD.busy=true;UPD.st='downloading';updUI();$('updFill').style.width='0%';updSay('Mengunduh 0%');
+  const r=await natCall('updDownload',UPD.latest.url,p=>{const pc=p.total>0?Math.round(p.done*100/p.total):0;$('updFill').style.width=pc+'%';updSay('Mengunduh '+(p.total>0?pc+'% ('+mb(p.done)+' dari '+mb(p.total)+')':mb(p.done)));});
+  UPD.busy=false;
+  if(!r||!r.ok){UPD.st=(r&&r.code==='cancelled')?'available':'error';updUI();updSay((r&&r.message)||'Unduhan gagal.');return;}
+  UPD.st='ready';updUI();updSay('Unduhan selesai. Membuka pemasang…');
+  await updInstall();
+}
+async function updInstall(){
+  const r=await natCall('updInstall');
+  if(r&&r.ok){updSay('Pemasang dibuka. Ketuk Pasang, lalu buka aplikasi lagi.');return;}
+  updSay((r&&r.message)||'Pemasang tidak bisa dibuka.');
+}
+function initUpdate(){
+  if(!NAT)return;
+  let info={};try{info=JSON.parse(NAT.appInfo());}catch(e){}
+  $('updVer').textContent='Terpasang: versi '+(info.name||'?')+' (build '+(info.code||'?')+')';
+  $('updBtn').addEventListener('click',()=>{
+    if(UPD.st==='available')updGet();
+    else if(UPD.st==='ready')updInstall();
+    else updCheck(false);
+  });
+  $('updCancel').addEventListener('click',()=>{try{NAT.updCancel();}catch(e){}});
+  $('sAuto').checked=SET.autoUpd!==false;
+  $('sAuto').addEventListener('change',()=>{SET.autoUpd=$('sAuto').checked;saveSet();});
+  const an=$('aboutNote');if(an)an.textContent="TAQTI' untuk Android. Riwayat dan pengaturan tersimpan di perangkat ini. Semua analisis dan harakat berjalan di perangkat, hanya Periksa pembaruan yang memakai internet.";
+  updUI();
+  if(SET.autoUpd!==false)setTimeout(()=>updCheck(true),2500);
 }
 /* ---------- boot ---------- */
 applyLook();buildChips();buildSwatches();syncSettingsUI();
@@ -1390,7 +1603,7 @@ if(!Array.isArray(HIST))seedHist();
 renderHist();
 $('src').value=PRESETS[0][1]+' * '+PRESETS[0][2];setChip(0);
 try{analyzeAll(false);}catch(err){$('out').innerHTML='<div class="notice">Terjadi kesalahan: '+esc(err.message)+'</div>';}
-initAi();
+initAi();initUpdate();
 go(fromHash(),{push:false});
 requestAnimationFrame(()=>moveHL(-1,cur,false));
 })();
