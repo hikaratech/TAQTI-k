@@ -442,19 +442,40 @@ async function aiHarakat(){
   const raw=$('src').value;const rows=raw.split('\n');const idx=[];rows.forEach((r,i)=>{if(r.trim())idx.push(i);});
   if(!idx.length){toast('Tulis syair dulu');return;}
   if(idx.length>60){toast('Maksimal 60 baris per proses');return;}
-  const lines=idx.map(i=>rows[i].trim());
   aiCtl=new AbortController();aiBusy(true);$('aiNote').hidden=true;
   try{
     await loadModel();
-    const out=[];
-    for(const l of lines){if(aiCtl.signal.aborted)return;await tick();out.push(TK.run(l));}
-    let bad=0,changed=0;
-    const res=lines.map((l,k)=>{const o=typeof out[k]==='string'?out[k].trim():'';if(o&&skel(o)===skel(l)){if(o!==l)changed++;return o;}bad++;return l;});
-    if(!changed){aiShow(bad?'Hasil model tidak cocok dengan hurufnya pada '+bad+' baris, jadi teks dibiarkan apa adanya.':'Harakat sudah lengkap, tidak ada yang diubah.',false);return;}
-    aiPrev=raw;idx.forEach((ri,k)=>{rows[ri]=res[k];});
-    $('src').value=rows.join('\n');setChip(-1);
+    const mode=$('mode').value;
+    const groups=parseInput(raw,mode);
+    const test=ls=>{try{const r=analyze(ls,{relaxed:SET.relaxed,silah:SET.silah});return r.top&&r.top.length?r.top[0]:null;}catch(e){return null;}};
+    let text=raw,cur=0,changed=0,bad=0,fit=0,nofit=0;const t0=Date.now();
+    for(const g of groups){
+      if(aiCtl.signal.aborted)return;
+      await tick();
+      let outParts;
+      if(g.length===2&&mode==='bayt'){
+        /* bait: model + pencarian kecil agar hasilnya cocok dengan sebuah wazan */
+        const left=Math.max(0,40000-(Date.now()-t0));
+        const r=await TK.guided(g,test,{budget:Math.min(6000,left),signal:aiCtl.signal});
+        outParts=r.lines;if(r.r)fit++;else nofit++;
+      }else outParts=g.map(p=>TK.run(p));
+      for(let q=0;q<g.length;q++){
+        const old=g[q],nw=String(outParts[q]||'').trim();
+        const at=text.indexOf(old,cur);
+        if(at<0||!nw||skel(nw)!==skel(old)){bad++;continue;}
+        if(nw!==old)changed++;
+        text=text.slice(0,at)+nw+text.slice(at+old.length);cur=at+nw.length;
+      }
+    }
+    if(aiCtl.signal.aborted)return;
+    if(!changed){aiShow(bad?'Hasil model tidak cocok dengan hurufnya pada '+bad+' bagian, jadi teks dibiarkan apa adanya.':'Harakat sudah lengkap, tidak ada yang diubah.',false);return;}
+    aiPrev=raw;
+    $('src').value=text;setChip(-1);
     analyzeAll(true);
-    aiShow('Harakat ditambahkan oleh model bawaan. Model ini belajar dari pola teks Arab berharakat dan bisa keliru pada syair, jadi periksa dan perbaiki sebelum dipakai.'+(bad?' '+bad+' baris dibiarkan.':''),true);
+    let msg='Harakat ditambahkan oleh model bawaan.';
+    if(fit||nofit)msg+=' '+fit+' bait disesuaikan dengan wazan yang cocok'+(nofit?', '+nofit+' bait belum cocok dengan wazan mana pun sehingga harakatnya perlu diperiksa':'')+'.';
+    msg+=' Model ini bisa keliru pada syair, jadi periksa dan perbaiki sebelum dipakai.';
+    aiShow(msg+(bad?' '+bad+' bagian dibiarkan.':''),true);
   }catch(e){
     aiShow(e&&e.message==='model'?'Model harakat tidak bisa dimuat.':'Harakat AI gagal. Coba lagi.',false);
   }finally{aiCtl=null;aiBusy(false);}
