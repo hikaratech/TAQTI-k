@@ -143,7 +143,7 @@ class TaqtiWebActivity : ComponentActivity() {
         // Wadah ber-padding: bar status, bar navigasi (tombol atau gestur), potongan layar dan papan ketik
         // tidak pernah menutupi isi, dan warna latarnya mengikuti tema aplikasi.
         shell = FrameLayout(this).apply {
-            setBackgroundColor(if (isNight()) 0xFF011B2F.toInt() else 0xFFF3F5F7.toInt())
+            setBackgroundColor(if (isNight()) 0xFF011B2F.toInt() else 0xFFE9EDF2.toInt())
             addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
         setContentView(shell)

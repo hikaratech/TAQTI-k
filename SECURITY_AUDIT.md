@@ -28,7 +28,7 @@ Tidak ada temuan.
      --path app/src/main/res/values/firebase_applet_config.xml --path firebase.json --path firebase-blueprint.json
    git push --force origin main   # semua klon lama harus di-clone ulang
    ```
-   Berkasnya sudah tidak ada di pohon kerja dan kini masuk `.gitignore`.
+   Berkasnya sudah tidak ada di pohon kerja dan kini masuk `.gitignore`. **Repo ini publik, jadi riwayat itu terbaca siapa pun: kerjakan langkah di `MANUAL_SETUP.md` bagian 0 lebih dulu.**
 
 ### Rendah
 7. **Panggilan Gemini tanpa pembatasan.** **Diperbaiki:** satu permintaan sekaligus, jeda minimal 600 ms, prompt maksimal 24.000 karakter, nama model divalidasi regex di JS dan native.

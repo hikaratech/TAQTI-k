@@ -6,14 +6,15 @@
 <style>
 /* Palet: Oxford Blue 011B2F, Prussian Blue 002A45, Indigo Dye 003F66, Selective Yellow FFB915, Mustard FFD358. Judul Latin memakai Outfit. Layout: five full-height pages (Taqti', Riwayat, Pustaka, Pengaturan) that slide sideways, with a floating pill tab bar whose highlight stretches between tabs.  */
 :root{
-  --bg:#f3f5f7; --surface:#ffffff; --surface2:#e8edf2; --fg:#011b2f; --muted:#4f6578; --line:#d5dde5;
+  --bg:#e9edf2; --surface:#ffffff; --surface2:#e3e8ee; --fg:#011b2f; --muted:#4f6578; --line:#d5dde5;
+  --sh-out:0 12px 28px rgba(26,50,77,.12),0 2px 6px rgba(26,50,77,.06); --sh-s:0 5px 12px rgba(26,50,77,.10),0 1px 3px rgba(26,50,77,.06); --sh-in:inset 0 2px 6px rgba(26,50,77,.16),inset 0 -1px 0 rgba(255,255,255,.8);
   --acc-l:#003f66; --acc-d:#ffb915; --accf-l:#ffffff; --accf-d:#011b2f;
   --accent:var(--acc-l); --accent-fg:var(--accf-l); --accent-soft:color-mix(in srgb,var(--accent) 9%,var(--surface));
   --sabab:#1b6a9c; --sabab-bg:#e1edf5; --sabab-bar:#2a7fb8;
   --watad:#8a5a00; --watad-bg:#fff0c9; --watad-bar:#ffb915;
   --fasila:#3f5568; --fasila-bg:#e3e9ee; --fasila-bar:#011b2f;
   --warn:#a33a0b; --warn-bg:#fde8dc; --ok:#146b3a; --ok-bg:#dcf1e4;
-  --bar-bg:rgba(255,255,255,.92); --bar-solid:#ffffff; --bar-hl:#e0e8ef; --bar-shadow:0 4px 18px rgba(1,27,47,.14);
+  --bar-bg:rgba(255,255,255,.94); --bar-solid:#ffffff; --bar-hl:#e3e9ef; --bar-shadow:0 4px 18px rgba(1,27,47,.14);
   --ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --disp:'Outfit','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --ar:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;
@@ -21,6 +22,7 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#011b2f; --surface:#002a45; --surface2:#0a3553; --fg:#eaf1f6; --muted:#8eaabf; --line:#124466;
+  --sh-out:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05); --sh-s:0 5px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05); --sh-in:inset 0 2px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04);
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7cc0ee; --sabab-bg:#0b3d61; --sabab-bar:#4aa3dc;
   --watad:#ffd358; --watad-bg:#3a2c06; --watad-bar:#ffb915;
@@ -29,6 +31,7 @@
   --bar-bg:rgba(0,42,69,.92); --bar-solid:#002a45; --bar-hl:#0a4a73; --bar-shadow:0 4px 18px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#011b2f; --surface:#002a45; --surface2:#0a3553; --fg:#eaf1f6; --muted:#8eaabf; --line:#124466;
+  --sh-out:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05); --sh-s:0 5px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05); --sh-in:inset 0 2px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04);
   --accent:var(--acc-d); --accent-fg:var(--accf-d);
   --sabab:#7cc0ee; --sabab-bg:#0b3d61; --sabab-bar:#4aa3dc;
   --watad:#ffd358; --watad-bg:#3a2c06; --watad-bar:#ffb915;
@@ -315,6 +318,51 @@ html.native .tabbar{bottom:calc(10px + var(--sab));padding-left:max(16px,var(--s
 html.native .toast{bottom:calc(88px + var(--sab))}
 @media (prefers-reduced-motion:reduce){.chip[aria-pressed="true"],.segm button[aria-pressed="true"],.tgl[aria-pressed="true"],.swatch[aria-pressed="true"]{animation:none}.btn,.chip,.tgl,.alt,.iconbtn,.swatch,.segm button,.netpill{transition:none}}
 @media (max-width:440px){.ph h1{font-size:1.3rem;gap:7px;min-width:0}.ph h1 .ar{font-size:1.25rem}.ph{gap:8px}}
+
+/* r4: gaya soft UI (kartu putih bersudut besar, bayangan lembut, sumur cekung, tombol kapsul) */
+.panel,.card,.hitem,details.bh,.tcard,.gb{border:0;border-radius:26px;box-shadow:var(--sh-out)}
+.panel,.card{padding:18px}
+.lines{background:var(--surface2);box-shadow:var(--sh-in);border-radius:18px}
+.foot{border:0;border-radius:18px;box-shadow:var(--sh-s);background:var(--surface)}
+.foot.has{border:0;box-shadow:var(--sh-s),0 0 0 1.5px var(--watad-bar)}
+.foot.has.il{box-shadow:var(--sh-s),0 0 0 1.5px var(--fasila-bar)}
+.comps{border:0;border-radius:12px;box-shadow:var(--sh-in);background:var(--surface2)}
+.comp{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+textarea,input[type=search],input[type=text],input[type=password],input[type=number],.selbtn{border:0;background:var(--surface2);box-shadow:var(--sh-in);border-radius:18px}
+.selbtn{padding:11px 14px 11px 16px}
+.chip,.alt,.tgl{border:0;background:var(--surface);box-shadow:var(--sh-s)}
+.chip[aria-pressed="true"],.tgl[aria-pressed="true"]{background:var(--accent);box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 38%,transparent)}
+button.btn{border:0;box-shadow:0 7px 16px color-mix(in srgb,var(--accent) 34%,transparent)}
+button.ghost{background:var(--surface);color:var(--accent);box-shadow:var(--sh-s)}
+.btn:active,.chip:active,.tgl:active,.alt:active{box-shadow:var(--sh-in)}
+.segm{background:var(--surface2);box-shadow:var(--sh-in);padding:4px}
+.segm button[aria-pressed="true"]{box-shadow:0 5px 12px color-mix(in srgb,var(--accent) 36%,transparent)}
+.sw{background:var(--surface2);border:0;box-shadow:var(--sh-in)}
+.sw:checked{background:var(--accent);box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
+.sw::before{box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.netpill{border:0;background:var(--surface);box-shadow:var(--sh-s)}
+.pill{border:0;background:var(--surface2)}
+.pill.ok{background:var(--ok-bg)}.pill.warn{background:var(--warn-bg)}.pill.zi{background:var(--watad-bg)}.pill.il{background:var(--fasila-bg)}
+.role{border-radius:999px}
+.tabs{border:0;border-radius:32px;box-shadow:0 14px 32px rgba(26,50,77,.20),0 2px 6px rgba(26,50,77,.08)}
+.hl{background:var(--bar-hl);box-shadow:var(--sh-in)}
+.upbar{height:14px;background:var(--surface2);box-shadow:var(--sh-in)}
+.upbar i{box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 45%,transparent)}
+.hbar input{border-radius:999px;padding-left:18px}
+.sheet-p{border:0;border-radius:28px 28px 0 0;box-shadow:0 -12px 36px rgba(1,27,47,.25)}
+.swatch{border:0;box-shadow:var(--sh-s)}
+.notice{border-radius:16px}
+.hitem{padding:14px 10px 14px 18px}
+/* Pustaka & Riwayat: efek sentuh mengikuti bentuk kotak, bukan persegi di dalamnya */
+details.bh{overflow:hidden;transition:background-color .2s}
+details.bh>summary{border-radius:inherit;padding:16px 20px;-webkit-tap-highlight-color:transparent}
+details.bh>summary:active{background:var(--accent-soft)}
+details.bh .bb{padding:0 20px 18px}
+.hitem:active{background:var(--accent-soft)}
+.hmain:active{background:none}
+.tcard{padding:14px}
+.var{background:var(--surface2);box-shadow:var(--sh-in);border-radius:18px}
+@media (prefers-reduced-motion:no-preference){.panel,.card,.hitem,details.bh,.tcard{transition:background-color .2s}}
 </style>
 <script>try{if(window.TaqtiNative)document.documentElement.classList.add('native');}catch(e){}</script>
 

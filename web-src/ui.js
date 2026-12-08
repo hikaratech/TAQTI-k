@@ -36,7 +36,7 @@ const saveHist=()=>sput('taqti.hist.v1',HIST);
 /* ---------- theme / accent / ramz ---------- */
 const hostTheme=root.getAttribute('data-theme');
 const PAL={indigo:['Indigo dan kuning','#003f66','#ffb915'],mustard:['Mustard','#8a5a00','#ffd358'],emerald:['Zamrud','#0d6a62','#4fc3b5'],wine:['Anggur','#9d2b4d','#e68aa3']};
-const BGC={light:'#f3f5f7',dark:'#011b2f'};
+const BGC={light:'#e9edf2',dark:'#011b2f'};
 function lum(hex){const n=parseInt(hex.slice(1),16);const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255);}
 const fgFor=h=>lum(h)>.4?'#15130b':'#ffffff';
 const NATV=window.TaqtiNative||null;
