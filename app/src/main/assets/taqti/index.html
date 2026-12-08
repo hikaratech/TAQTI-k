@@ -186,10 +186,17 @@ th{font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;
 .segm{display:inline-flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px;align-self:flex-start}
 .segm button{border:0;background:transparent;color:var(--fg);font:500 .85rem var(--ui);padding:6px 16px;border-radius:999px;cursor:pointer}
 .segm button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
-.sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
-.sw::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw{--tw:18px;appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;touch-action:pan-y;transition:background .2s,border-color .2s}
+.sw::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:var(--muted);transform:translateX(var(--tx,0px));transition:transform .22s cubic-bezier(.3,1.3,.5,1),width .15s,background .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .sw:checked{background:var(--accent);border-color:var(--accent)}
-.sw:checked::before{transform:translateX(18px);background:var(--accent-fg)}
+.sw:checked::before{transform:translateX(var(--tx,var(--tw)));background:var(--accent-fg)}
+.sw.press::before{width:26px}
+.sw:checked.press::before{transform:translateX(var(--tx,calc(var(--tw) - 6px)))}
+.sw.drag,.sw.drag::before{transition:none}
+.sw.sm{--tw:14px;width:36px;height:22px}
+.sw.sm::before{top:2px;left:2px;width:16px;height:16px}
+.sw.sm.press::before{width:21px}
+.sw.sm:checked.press::before{transform:translateX(var(--tx,calc(var(--tw) - 5px)))}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .swatch[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
@@ -261,6 +268,31 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
 .gb .gm .why{flex-basis:100%;color:var(--warn)}
 .gtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .gtop h2{margin:0;font-size:1.05rem}
+
+/* r2: pil jaringan di header, efek sentuh, tema melebar, panah rincian, ruang bar sistem */
+.netpill{display:flex;align-items:center;gap:7px;margin-left:auto;flex:none;font:600 .72rem/1 var(--ui);color:var(--muted);padding:3px 4px 3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.netpill.on .np-t{color:var(--accent)}
+.netpill .np-t{transition:color .2s}
+.ph .netpill+*{margin-left:0}
+.btn,.chip,.tgl,.alt,.iconbtn,.swatch,.segm button,.netpill{transition:transform .14s cubic-bezier(.2,.8,.2,1),background-color .22s,color .22s,border-color .22s}
+.btn:active,.chip:active,.tgl:active,.alt:active,.iconbtn:active,.swatch:active,.segm button:active,.netpill:active{transform:scale(.94)}
+.hitem,details.bh>summary,.hmain{transition:background-color .2s}
+.hitem:active,details.bh>summary:active{background:var(--accent-soft)}
+@keyframes pop{0%{transform:scale(.92)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.chip[aria-pressed="true"],.segm button[aria-pressed="true"],.tgl[aria-pressed="true"],.swatch[aria-pressed="true"]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+details.bh>summary::after{content:"";flex:none;align-self:center;width:8px;height:8px;margin-left:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+details.bh[open]>summary::after{transform:rotate(-135deg)}
+html.vt::view-transition-old(root),html.vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt::view-transition-old(root){z-index:1}
+html.vt::view-transition-new(root){z-index:2}
+html.native{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
+html.native,html.native *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.native textarea,html.native input[type=text],html.native input[type=password],html.native input[type=search],html.native input[type=number]{-webkit-user-select:text;user-select:text}
+html.native .wrap{inset:var(--sat) 0 0 0;padding:12px max(16px,var(--sar)) calc(104px + var(--sab)) max(16px,var(--sal))}
+html.native .tabbar{bottom:calc(10px + var(--sab));padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
+html.native .toast{bottom:calc(88px + var(--sab))}
+@media (prefers-reduced-motion:reduce){.chip[aria-pressed="true"],.segm button[aria-pressed="true"],.tgl[aria-pressed="true"],.swatch[aria-pressed="true"]{animation:none}.btn,.chip,.tgl,.alt,.iconbtn,.swatch,.segm button,.netpill{transition:none}}
+@media (max-width:440px){.ph h1{font-size:1.3rem;gap:7px;min-width:0}.ph h1 .ar{font-size:1.25rem}.ph{gap:8px}}
 </style></head><body>
 <script>try{if(window.TaqtiNative)document.documentElement.classList.add('native');}catch(e){}</script>
 
@@ -269,6 +301,7 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
 
 <section class="page" id="p-taqti" role="tabpanel" aria-labelledby="t-taqti">
   <div class="ph"><h1>Taqti' <span class="ar" lang="ar">تقطيع</span></h1>
+    <label class="netpill on" title="Mode jaringan"><span class="np-t">Online</span><input type="checkbox" class="sw sm netsw" role="switch" aria-label="Mode online" checked></label>
     <button class="iconbtn" id="newb" type="button" aria-label="Bait baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <p class="sub">Tempel syair berharakat untuk mendapatkan kitābah ʿarūḍiyyah, ramz, taqṭīʿ, rincian sabab, watad dan fāṣilah, zihāf, ʿillah, bahr, ʿarūḍ, ḍarb dan qāfiyah.</p>
   <section class="panel" aria-label="Input syair">
@@ -299,12 +332,12 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
 </section>
 
 <section class="page" id="p-generator" role="tabpanel" aria-labelledby="t-generator" hidden>
-  <div class="ph"><h1>Generator <span class="ar" lang="ar">نظم</span></h1></div>
+  <div class="ph"><h1>Generator <span class="ar" lang="ar">نظم</span></h1><label class="netpill on" title="Mode jaringan"><span class="np-t">Online</span><input type="checkbox" class="sw sm netsw" role="switch" aria-label="Mode online" checked></label></div>
   <p class="sub">Ubah teks Arab bebas menjadi bait yang terikat wazan dan qāfiyah pilihan Anda. Model bahasa menulis, lalu mesin ʿarūḍ memeriksa setiap bait dan memperbaikinya sampai cocok. Hanya bisa dipakai saat online.</p>
   <section class="panel" id="gLock" hidden>
     <b id="gLockT">Generator butuh internet</b>
     <p class="hint" id="gLockM"></p>
-    <div class="row"><button class="btn small" id="gLockBtn" type="button" hidden>Aktifkan mode online</button></div>
+    <div class="row"><button class="btn small" id="gLockBtn" type="button" hidden>Aktifkan mode online</button><button class="btn small ghost" id="gLockBtn2" type="button" hidden>Dapatkan kunci gratis</button></div>
   </section>
   <section class="panel" id="gForm">
     <div><label class="t" for="gSrc">Teks Arab sumber (belum berwazan)</label>
@@ -325,6 +358,7 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
 
 <section class="page" id="p-riwayat" role="tabpanel" aria-labelledby="t-riwayat" hidden>
   <div class="ph"><h1>Riwayat <span class="ar" lang="ar">السجل</span></h1>
+    <label class="netpill on" title="Mode jaringan"><span class="np-t">Online</span><input type="checkbox" class="sw sm netsw" role="switch" aria-label="Mode online" checked></label>
     <button class="tgl" id="hclear" type="button">Hapus semua</button></div>
   <p class="sub" id="hcount"></p>
   <div class="hbar"><input type="search" id="hq" placeholder="Cari syair atau bahr..." aria-label="Cari riwayat"><button class="tgl" id="favf" type="button" aria-pressed="false">Favorit</button></div>
@@ -332,13 +366,13 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
 </section>
 
 <section class="page" id="p-pustaka" role="tabpanel" aria-labelledby="t-pustaka" hidden>
-  <div class="ph"><h1>Pustaka <span class="ar" lang="ar">المكتبة</span></h1></div>
+  <div class="ph"><h1>Pustaka <span class="ar" lang="ar">المكتبة</span></h1><label class="netpill on" title="Mode jaringan"><span class="np-t">Online</span><input type="checkbox" class="sw sm netsw" role="switch" aria-label="Mode online" checked></label></div>
   <p class="sub">Rujukan ringkas 16 bahr, unsur tafʿīlah dengan ramz, daftar zihāf dan ʿillah, serta kaidah kitābah ʿarūḍiyyah.</p>
   <div id="lib" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
 
 <section class="page" id="p-pengaturan" role="tabpanel" aria-labelledby="t-pengaturan" hidden>
-  <div class="ph"><h1>Pengaturan <span class="ar" lang="ar">الإعدادات</span></h1></div>
+  <div class="ph"><h1>Pengaturan <span class="ar" lang="ar">الإعدادات</span></h1><label class="netpill on" title="Mode jaringan"><span class="np-t">Online</span><input type="checkbox" class="sw sm netsw" role="switch" aria-label="Mode online" checked></label></div>
   <section class="panel">
     <div class="setcol"><b>Tema</b><div class="segm" id="segTheme">
       <button type="button" data-v="system" aria-pressed="false">Sistem</button><button type="button" data-v="light" aria-pressed="false">Terang</button><button type="button" data-v="dark" aria-pressed="false">Gelap</button></div></div>
@@ -353,21 +387,17 @@ input[type=password],input[type=text],input[type=number]{width:100%;font:inherit
       <small class="hint">ا untuk huruf berharakat, ه untuk huruf sukun atau mad.</small></div>
   </section>
   <section class="panel">
-    <div class="setcol"><b>Mode jaringan</b><div class="segm" id="segNet">
-      <button type="button" data-v="online" aria-pressed="false">Online</button><button type="button" data-v="offline" aria-pressed="false">Offline</button></div>
-      <small class="hint" id="netNote"></small></div>
-  </section>
-  <section class="panel">
     <div class="setcol"><b>Harakat AI</b>
       <small class="hint" id="aiStatus">Memuat model…</small>
       <small class="hint">Model dilatih dari teks Arab berharakat (hadis dan Al-Qur'an) dan berjalan penuh di perangkat. Hasilnya bisa keliru pada syair, jadi periksa sebelum dipakai.</small></div>
   </section>
   <section class="panel nativeOnly" id="gemPanel">
     <div class="setcol"><b>Generator syiʿr (Gemini)</b>
-      <small class="hint">Generator memakai model bahasa lewat internet. Isi kunci API Gemini milik Anda (gratis dari Google AI Studio). Kunci disimpan hanya di perangkat ini dan hanya dikirim ke Google saat membuat syiʿr.</small>
+      <small class="hint">Generator memakai Gemini lewat internet dengan kunci API gratis dari akun Google Anda. Tiga langkah: ketuk Dapatkan kunci dan masuk dengan akun Google, salin kunci yang dibuat, lalu kembali ke sini dan ketuk Tempel dari papan klip. Kunci hanya disimpan di perangkat ini dan hanya dikirim ke Google.</small>
+      <div class="row"><button class="btn small" id="gKeyGet" type="button">Dapatkan kunci</button><button class="btn small ghost" id="gKeyPaste" type="button">Tempel dari papan klip</button></div>
       <input type="password" id="gKey" placeholder="Kunci API Gemini" autocomplete="off" spellcheck="false" aria-label="Kunci API Gemini">
-      <input type="text" id="gModel" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false" aria-label="Nama model Gemini">
-      <div class="row"><button class="btn small" id="gKeyTest" type="button">Uji kunci</button></div>
+      <input type="text" id="gModel" placeholder="Model (kosongkan untuk otomatis)" autocomplete="off" spellcheck="false" aria-label="Nama model Gemini">
+      <div class="row"><button class="btn small ghost" id="gKeyTest" type="button">Uji koneksi</button></div>
       <small class="hint" id="gKeyMsg" role="status"></small></div>
   </section>
   <section class="panel nativeOnly" id="updPanel">
@@ -1358,9 +1388,21 @@ const hostTheme=root.getAttribute('data-theme');
 const PAL={gold:['Emas','#9b7415','#d4af37'],emerald:['Zamrud','#0d6a62','#4fc3b5'],blue:['Biru','#1f5fa8','#7db4ee'],wine:['Anggur','#9d2b4d','#e68aa3']};
 function lum(hex){const n=parseInt(hex.slice(1),16);const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255);}
 const fgFor=h=>lum(h)>.4?'#15130b':'#ffffff';
+const NATV=window.TaqtiNative||null;
+const SYS={night:null,top:0,bottom:0,left:0,right:0};
+const REDUCE=(()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}})();
+function applySys(){root.style.setProperty('--sat',SYS.top+'px');root.style.setProperty('--sab',SYS.bottom+'px');root.style.setProperty('--sal',SYS.left+'px');root.style.setProperty('--sar',SYS.right+'px');}
+try{if(NATV&&NATV.sys){Object.assign(SYS,JSON.parse(NATV.sys()));applySys();}}catch(e){}
+window.__taqtiSys=function(v){try{Object.assign(SYS,typeof v==='string'?JSON.parse(v):v);applySys();applyLook();}catch(e){}};
+function resolvedTheme(){
+  if(SET.theme!=='system')return SET.theme;
+  if(NATV&&SYS.night!==null)return SYS.night?'dark':'light';
+  return hostTheme||null;
+}
 function applyLook(){
-  if(SET.theme==='system'){if(hostTheme)root.setAttribute('data-theme',hostTheme);else root.removeAttribute('data-theme');}
-  else root.setAttribute('data-theme',SET.theme);
+  const th=resolvedTheme();
+  if(th)root.setAttribute('data-theme',th);else root.removeAttribute('data-theme');
+  try{if(NATV&&NATV.setBars){NATV.setBars(th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches);}}catch(e){}
   let l,d;
   if(PAL[SET.accent]){l=PAL[SET.accent][1];d=PAL[SET.accent][2];}else{l=d=/^#[0-9a-f]{6}$/i.test(SET.accent)?SET.accent:PAL.gold[1];}
   root.style.setProperty('--acc-l',l);root.style.setProperty('--acc-d',d);
@@ -1713,7 +1755,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.fav){const h=HIST.find(x=>x.id===t.dataset.fav);if(h){h.fav=!h.fav;saveHist();renderHist();}return;}
   if(t.dataset.del){HIST=HIST.filter(x=>x.id!==t.dataset.del);saveHist();renderHist();return;}
   if(t.dataset.try){const p=PRESETS[+t.dataset.try];$('src').value=p[1]+' * '+p[2];$('mode').value='bayt';$('isKit').checked=false;setChip(+t.dataset.try);analyzeAll(true);go(0);return;}
-  if(t.closest('#segTheme')){SET.theme=t.dataset.v;saveSet();applyLook();syncSettingsUI();return;}
+  if(t.closest('#segTheme')){setThemeAnim(t.dataset.v,e);return;}
   if(t.closest('#segNet')){SET.net=t.dataset.v==='offline'?'offline':'online';saveSet();syncSettingsUI();applyNet();toast(SET.net==='offline'?'Mode offline':'Mode online');return;}
   if(t.closest('#segRamz')){SET.ramz=t.dataset.v;saveSet();applyLook();syncSettingsUI();reAnalyzeIfAny();return;}
   if(t.classList.contains('swatch')){SET.accent=t.dataset.k;saveSet();applyLook();syncSettingsUI();return;}
@@ -1877,6 +1919,75 @@ function initUpdate(){
   updUI();
   if(SET.autoUpd!==false&&SET.net!=='offline')setTimeout(()=>updCheck(true),2500);
 }
+/* ---------- animasi ringan ---------- */
+function setThemeAnim(v,ev){
+  const run=()=>{SET.theme=v;saveSet();applyLook();syncSettingsUI();};
+  if(SET.theme===v)return;
+  if(REDUCE||!document.startViewTransition){run();return;}
+  const x=ev&&ev.clientX!=null?ev.clientX:innerWidth/2,y=ev&&ev.clientY!=null?ev.clientY:innerHeight/2;
+  const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.classList.add('vt');
+  let t;try{t=document.startViewTransition(run);}catch(e){root.classList.remove('vt');run();return;}
+  t.ready.then(()=>{root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:560,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});}).catch(()=>{});
+  t.finished.then(()=>root.classList.remove('vt'),()=>root.classList.remove('vt'));
+}
+function toggleDetails(d,sm){
+  if(d._an){d._an.cancel();d._an=null;}
+  const sh=sm.offsetHeight+(d.offsetHeight-d.clientHeight);
+  d.style.overflow='hidden';
+  const fin=()=>{d.style.overflow='';d._an=null;};
+  if(!d.open){
+    d.open=true;const end=d.offsetHeight;
+    const a=d._an=d.animate({height:[sh+'px',end+'px']},{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    a.onfinish=fin;a.oncancel=fin;
+  }else{
+    const st=d.offsetHeight;
+    const a=d._an=d.animate({height:[st+'px',sh+'px']},{duration:220,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=()=>{d.open=false;fin();};a.oncancel=fin;
+  }
+}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('details.bh>summary,details.edit>summary');
+  if(!sm||REDUCE||!sm.parentElement.animate)return;
+  e.preventDefault();toggleDetails(sm.parentElement,sm);
+});
+/* saklar: tap, atau tahan lalu geser seperti iOS */
+function initSwitch(el){
+  let st=null;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0||e.pointerType==='mouse'&&e.buttons!==1)return;
+    st={x:e.clientX,id:e.pointerId,moved:false,start:el.checked,t:0,tw:parseFloat(getComputedStyle(el).getPropertyValue('--tw'))||18};
+    try{el.setPointerCapture(e.pointerId);}catch(x){}
+    el.classList.add('press');
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!st)return;
+    const dx=e.clientX-st.x;
+    if(!st.moved&&Math.abs(dx)<4)return;
+    st.moved=true;el.classList.add('drag');
+    st.t=Math.max(0,Math.min(st.tw,(st.start?st.tw:0)+dx));
+    el.style.setProperty('--tx',st.t+'px');
+  });
+  const end=cancel=>{
+    if(!st)return;
+    const g=st;st=null;
+    el.classList.remove('press','drag');el.style.removeProperty('--tx');
+    try{el.releasePointerCapture(g.id);}catch(x){}
+    if(cancel)return;
+    const want=g.moved?g.t>g.tw/2:!g.start;
+    if(want!==el.checked){el.checked=want;el.dispatchEvent(new Event('change',{bubbles:true}));}
+    el._h=true;setTimeout(()=>{el._h=false;},500);
+  };
+  el.addEventListener('pointerup',()=>end(false));
+  el.addEventListener('pointercancel',()=>end(true));
+  el.addEventListener('click',e=>{if(el._h){e.preventDefault();el._h=false;}});
+}
+function initSwitches(){document.querySelectorAll('.sw').forEach(initSwitch);}
+document.addEventListener('contextmenu',e=>{if(NATV&&!e.target.closest('textarea,input'))e.preventDefault();});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el&&el.classList&&el.classList.contains('netsw')){SET.net=el.checked?'online':'offline';saveSet();applyNet();toast(SET.net==='offline'?'Mode offline':'Mode online');}
+});
 /* ---------- mode jaringan ---------- */
 const netOn=()=>SET.net!=='offline'&&navigator.onLine!==false;
 function netText(){
@@ -1885,7 +1996,7 @@ function netText(){
 }
 function applyNet(){
   try{if(NAT&&NAT.setMode)NAT.setMode(SET.net!=='offline');}catch(e){}
-  const nn=$('netNote');if(nn)nn.textContent=netText();
+  document.querySelectorAll('.netsw').forEach(el=>{el.checked=SET.net!=='offline';const pl=el.closest('.netpill');if(pl){pl.classList.toggle('on',el.checked);pl.querySelector('.np-t').textContent=el.checked?'Online':'Offline';}});
   try{updUI();}catch(e){}
   updGenUI();
 }
@@ -1901,22 +2012,36 @@ function gemMsg(st,m){
   if(st===429)return 'Kuota Gemini habis. Tunggu sebentar lalu coba lagi.';
   return 'Gemini menjawab kesalahan '+st+(m?': '+m.slice(0,120):'')+'.';
 }
+const KEYRE=/^AIza[0-9A-Za-z_\-]{30,}$/;
+let gemAuto='';
+function natLlm(method,arg,signal){
+  if(signal&&signal.aborted)return Promise.reject(Object.assign(new Error('Dibatalkan'),{name:'AbortError'}));
+  const onAb=()=>{try{NAT.llmCancel();}catch(e){}};
+  if(signal)signal.addEventListener('abort',onAb,{once:true});
+  return natCall(method,arg).then(r=>{if(signal)signal.removeEventListener('abort',onAb);if(r&&r.status===-3)throw Object.assign(new Error('Dibatalkan'),{name:'AbortError'});return r;});
+}
 async function geminiCall(prompt,signal){
   const key=(SET.gKey||'').trim();
   if(!key)throw new Error('Isi kunci API Gemini di Pengaturan.');
-  const model=(SET.gModel||'').trim()||'gemini-flash-latest';
-  let r;
-  try{
-    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,
-      headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:8192}})});
-  }catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Tidak bisa menghubungi Google. Periksa koneksi internet.');}
-  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||'';}catch(e){}throw new Error(gemMsg(r.status,m));}
-  const j=await r.json();
-  const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
-  const text=parts.map(p=>p.text||'').join('');
-  if(!text.trim())throw new Error('Model tidak mengembalikan teks (mungkin diblokir filter). Coba teks sumber lain.');
-  return text;
+  if(!NAT||!NAT.llmGemini)throw new Error('Generator butuh aplikasi Android terbaru.');
+  const ask=m=>natLlm('llmGemini',JSON.stringify({key,model:m,prompt}),signal);
+  let model=(SET.gModel||'').trim()||gemAuto||'gemini-flash-latest';
+  let r=await ask(model);
+  if(r&&!r.ok&&r.status===404){
+    const ml=await natLlm('llmModels',key,signal);
+    if(ml&&ml.ok&&ml.models&&ml.models.length){
+      const pick=ml.models.find(n=>/flash/.test(n)&&!/lite|image|tts|live|audio|thinking|exp/.test(n))||ml.models.find(n=>/flash/.test(n))||ml.models[0];
+      gemAuto=pick;r=await ask(pick);
+    }
+  }
+  if(!r||!r.ok){
+    const st=r?r.status:0,m=r&&r.message||'';
+    if(r&&r.code==='offline')throw new Error(r.message);
+    if(st===-1)throw new Error('Gemini tidak mengembalikan teks'+(m?' ('+m+')':'')+'. Coba teks sumber lain atau ulangi.');
+    if(st<=0)throw new Error(m||'Tidak bisa menghubungi Google. Periksa koneksi internet.');
+    throw new Error(gemMsg(st,m));
+  }
+  return r.text;
 }
 async function llmCall(prompt,o){
   o=o||{};
@@ -1953,11 +2078,11 @@ function updGenUI(){
   if(SET.net==='offline'){t='Mode offline aktif';m='Generator memakai model bahasa lewat internet. Pindah ke mode online untuk memakainya.';btn='net';}
   else if(navigator.onLine===false){t='Tidak ada koneksi internet';m='Sambungkan perangkat ke internet, lalu coba lagi.';}
   else if(!kind){t='Generator belum tersedia di sini';m='Generator berjalan di versi web TAQTI’ yang terhubung ke Claude, atau di aplikasi Android dengan kunci API Gemini.';}
-  else if(kind==='gemini'&&!(SET.gKey||'').trim()){t='Isi kunci API Gemini dulu';m='Buka Pengaturan, tempel kunci API Gemini milik Anda (gratis dari Google AI Studio), lalu kembali ke sini.';btn='set';}
+  else if(kind==='gemini'&&!(SET.gKey||'').trim()){t='Isi kunci API Gemini dulu';m='Ketuk Dapatkan kunci gratis, masuk dengan akun Google, buat dan salin kuncinya. Kembali ke sini lalu ketuk Tempel kunci dari papan klip.';btn='key';}
   const locked=!!t;
   $('gLock').hidden=!locked;$('gForm').hidden=locked;$('gOut').hidden=locked;
   $('gLockT').textContent=t;$('gLockM').textContent=m;
-  const b=$('gLockBtn');b.hidden=!btn;b.dataset.act=btn;b.textContent=btn==='net'?'Aktifkan mode online':'Buka Pengaturan';
+  const b=$('gLockBtn');b.hidden=!btn;b.dataset.act=btn;b.textContent=btn==='net'?'Aktifkan mode online':'Tempel kunci dari papan klip';$('gLockBtn2').hidden=btn!=='key';
   $('gHint').textContent=kind==='claude'?'Penulisan memakai Claude dan dihitung ke akun Claude Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di halaman ini.':'Penulisan memakai Gemini lewat kunci API Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di perangkat ini.';
 }
 function gNote(t){const n=$('gNote');n.textContent=t||'';n.hidden=!t;}
@@ -2002,7 +2127,7 @@ function initGen(){
   buildGen();
   $('gGo').addEventListener('click',genGo);
   $('gStop').addEventListener('click',()=>{if(genCtl)genCtl.abort();});
-  $('gLockBtn').addEventListener('click',()=>{const a=$('gLockBtn').dataset.act;if(a==='net'){SET.net='online';saveSet();syncSettingsUI();applyNet();}else if(a==='set')go(TABS.indexOf('pengaturan'));});
+  $('gLockBtn').addEventListener('click',()=>{const a=$('gLockBtn').dataset.act;if(a==='net'){SET.net='online';saveSet();syncSettingsUI();applyNet();}else if(a==='key')pasteKey();});
   $('gOut').addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t||!GENR)return;
     if(t.id==='gCopyAll'){copyText(GENR.slots.filter(s=>s.res.ok).map(s=>s.a+' * '+s.b).join('\n'));return;}
@@ -2012,11 +2137,13 @@ function initGen(){
   $('gKey').value=SET.gKey||'';$('gModel').value=SET.gModel||'';
   $('gKey').addEventListener('input',()=>{SET.gKey=$('gKey').value.trim();saveSet();updGenUI();});
   $('gModel').addEventListener('input',()=>{SET.gModel=$('gModel').value.trim();saveSet();});
-  $('gKeyTest').addEventListener('click',async()=>{
-    const m=$('gKeyMsg');m.textContent='Menguji…';
-    try{if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');await geminiCall('Balas hanya dengan satu kata: siap',undefined);m.textContent='Kunci berfungsi.';}
-    catch(e){m.textContent=(e&&e.message)||'Gagal menguji kunci.';}
-  });
+  const useKey=async k=>{SET.gKey=k;saveSet();$('gKey').value=k;updGenUI();await testKey();};
+  async function testKey(){const m=$('gKeyMsg');m.textContent='Menguji…';try{if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');await geminiCall('Balas hanya dengan satu kata: siap');m.textContent='Tersambung. Generator siap dipakai.';return true;}catch(e){m.textContent=(e&&e.message)||'Gagal menguji kunci.';gNote('Kunci tersimpan, tetapi belum tersambung: '+m.textContent);return false;}}
+  const getKey=()=>{let ok=false;try{ok=NATV&&NATV.openUrl&&NATV.openUrl('https://aistudio.google.com/apikey');}catch(e){}if(!ok)toast('Buka aistudio.google.com/apikey di peramban');else toast('Buat kunci, salin, lalu kembali ke sini');};
+  const pasteKey=async()=>{let t='';try{t=(NATV&&NATV.clip&&NATV.clip())||'';}catch(e){}t=t.trim();if(!KEYRE.test(t)){toast('Papan klip belum berisi kunci Gemini');$('gKeyMsg').textContent='Kunci Gemini diawali AIza. Salin kuncinya dari Google AI Studio lalu ketuk Tempel lagi.';return;}await useKey(t);};
+  $('gKeyGet').addEventListener('click',getKey);$('gKeyPaste').addEventListener('click',pasteKey);
+  $('gLockBtn2').addEventListener('click',getKey);
+  $('gKeyTest').addEventListener('click',testKey);
   window.addEventListener('online',applyNet);window.addEventListener('offline',applyNet);
 }
 
@@ -2027,7 +2154,7 @@ if(!Array.isArray(HIST))seedHist();
 renderHist();
 $('src').value=PRESETS[0][1]+' * '+PRESETS[0][2];setChip(0);
 try{analyzeAll(false);}catch(err){$('out').innerHTML='<div class="notice">Terjadi kesalahan: '+esc(err.message)+'</div>';}
-initAi();initUpdate();initGen();applyNet();
+initAi();initUpdate();initGen();initSwitches();applyNet();
 go(fromHash(),{push:false});
 requestAnimationFrame(()=>moveHL(-1,cur,false));
 })();

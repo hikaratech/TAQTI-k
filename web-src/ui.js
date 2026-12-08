@@ -36,9 +36,21 @@ const hostTheme=root.getAttribute('data-theme');
 const PAL={gold:['Emas','#9b7415','#d4af37'],emerald:['Zamrud','#0d6a62','#4fc3b5'],blue:['Biru','#1f5fa8','#7db4ee'],wine:['Anggur','#9d2b4d','#e68aa3']};
 function lum(hex){const n=parseInt(hex.slice(1),16);const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255);}
 const fgFor=h=>lum(h)>.4?'#15130b':'#ffffff';
+const NATV=window.TaqtiNative||null;
+const SYS={night:null,top:0,bottom:0,left:0,right:0};
+const REDUCE=(()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}})();
+function applySys(){root.style.setProperty('--sat',SYS.top+'px');root.style.setProperty('--sab',SYS.bottom+'px');root.style.setProperty('--sal',SYS.left+'px');root.style.setProperty('--sar',SYS.right+'px');}
+try{if(NATV&&NATV.sys){Object.assign(SYS,JSON.parse(NATV.sys()));applySys();}}catch(e){}
+window.__taqtiSys=function(v){try{Object.assign(SYS,typeof v==='string'?JSON.parse(v):v);applySys();applyLook();}catch(e){}};
+function resolvedTheme(){
+  if(SET.theme!=='system')return SET.theme;
+  if(NATV&&SYS.night!==null)return SYS.night?'dark':'light';
+  return hostTheme||null;
+}
 function applyLook(){
-  if(SET.theme==='system'){if(hostTheme)root.setAttribute('data-theme',hostTheme);else root.removeAttribute('data-theme');}
-  else root.setAttribute('data-theme',SET.theme);
+  const th=resolvedTheme();
+  if(th)root.setAttribute('data-theme',th);else root.removeAttribute('data-theme');
+  try{if(NATV&&NATV.setBars){NATV.setBars(th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches);}}catch(e){}
   let l,d;
   if(PAL[SET.accent]){l=PAL[SET.accent][1];d=PAL[SET.accent][2];}else{l=d=/^#[0-9a-f]{6}$/i.test(SET.accent)?SET.accent:PAL.gold[1];}
   root.style.setProperty('--acc-l',l);root.style.setProperty('--acc-d',d);
@@ -391,7 +403,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.fav){const h=HIST.find(x=>x.id===t.dataset.fav);if(h){h.fav=!h.fav;saveHist();renderHist();}return;}
   if(t.dataset.del){HIST=HIST.filter(x=>x.id!==t.dataset.del);saveHist();renderHist();return;}
   if(t.dataset.try){const p=PRESETS[+t.dataset.try];$('src').value=p[1]+' * '+p[2];$('mode').value='bayt';$('isKit').checked=false;setChip(+t.dataset.try);analyzeAll(true);go(0);return;}
-  if(t.closest('#segTheme')){SET.theme=t.dataset.v;saveSet();applyLook();syncSettingsUI();return;}
+  if(t.closest('#segTheme')){setThemeAnim(t.dataset.v,e);return;}
   if(t.closest('#segNet')){SET.net=t.dataset.v==='offline'?'offline':'online';saveSet();syncSettingsUI();applyNet();toast(SET.net==='offline'?'Mode offline':'Mode online');return;}
   if(t.closest('#segRamz')){SET.ramz=t.dataset.v;saveSet();applyLook();syncSettingsUI();reAnalyzeIfAny();return;}
   if(t.classList.contains('swatch')){SET.accent=t.dataset.k;saveSet();applyLook();syncSettingsUI();return;}
@@ -555,6 +567,75 @@ function initUpdate(){
   updUI();
   if(SET.autoUpd!==false&&SET.net!=='offline')setTimeout(()=>updCheck(true),2500);
 }
+/* ---------- animasi ringan ---------- */
+function setThemeAnim(v,ev){
+  const run=()=>{SET.theme=v;saveSet();applyLook();syncSettingsUI();};
+  if(SET.theme===v)return;
+  if(REDUCE||!document.startViewTransition){run();return;}
+  const x=ev&&ev.clientX!=null?ev.clientX:innerWidth/2,y=ev&&ev.clientY!=null?ev.clientY:innerHeight/2;
+  const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.classList.add('vt');
+  let t;try{t=document.startViewTransition(run);}catch(e){root.classList.remove('vt');run();return;}
+  t.ready.then(()=>{root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:560,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});}).catch(()=>{});
+  t.finished.then(()=>root.classList.remove('vt'),()=>root.classList.remove('vt'));
+}
+function toggleDetails(d,sm){
+  if(d._an){d._an.cancel();d._an=null;}
+  const sh=sm.offsetHeight+(d.offsetHeight-d.clientHeight);
+  d.style.overflow='hidden';
+  const fin=()=>{d.style.overflow='';d._an=null;};
+  if(!d.open){
+    d.open=true;const end=d.offsetHeight;
+    const a=d._an=d.animate({height:[sh+'px',end+'px']},{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    a.onfinish=fin;a.oncancel=fin;
+  }else{
+    const st=d.offsetHeight;
+    const a=d._an=d.animate({height:[st+'px',sh+'px']},{duration:220,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=()=>{d.open=false;fin();};a.oncancel=fin;
+  }
+}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('details.bh>summary,details.edit>summary');
+  if(!sm||REDUCE||!sm.parentElement.animate)return;
+  e.preventDefault();toggleDetails(sm.parentElement,sm);
+});
+/* saklar: tap, atau tahan lalu geser seperti iOS */
+function initSwitch(el){
+  let st=null;
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0||e.pointerType==='mouse'&&e.buttons!==1)return;
+    st={x:e.clientX,id:e.pointerId,moved:false,start:el.checked,t:0,tw:parseFloat(getComputedStyle(el).getPropertyValue('--tw'))||18};
+    try{el.setPointerCapture(e.pointerId);}catch(x){}
+    el.classList.add('press');
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!st)return;
+    const dx=e.clientX-st.x;
+    if(!st.moved&&Math.abs(dx)<4)return;
+    st.moved=true;el.classList.add('drag');
+    st.t=Math.max(0,Math.min(st.tw,(st.start?st.tw:0)+dx));
+    el.style.setProperty('--tx',st.t+'px');
+  });
+  const end=cancel=>{
+    if(!st)return;
+    const g=st;st=null;
+    el.classList.remove('press','drag');el.style.removeProperty('--tx');
+    try{el.releasePointerCapture(g.id);}catch(x){}
+    if(cancel)return;
+    const want=g.moved?g.t>g.tw/2:!g.start;
+    if(want!==el.checked){el.checked=want;el.dispatchEvent(new Event('change',{bubbles:true}));}
+    el._h=true;setTimeout(()=>{el._h=false;},500);
+  };
+  el.addEventListener('pointerup',()=>end(false));
+  el.addEventListener('pointercancel',()=>end(true));
+  el.addEventListener('click',e=>{if(el._h){e.preventDefault();el._h=false;}});
+}
+function initSwitches(){document.querySelectorAll('.sw').forEach(initSwitch);}
+document.addEventListener('contextmenu',e=>{if(NATV&&!e.target.closest('textarea,input'))e.preventDefault();});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el&&el.classList&&el.classList.contains('netsw')){SET.net=el.checked?'online':'offline';saveSet();applyNet();toast(SET.net==='offline'?'Mode offline':'Mode online');}
+});
 /* ---------- mode jaringan ---------- */
 const netOn=()=>SET.net!=='offline'&&navigator.onLine!==false;
 function netText(){
@@ -563,7 +644,7 @@ function netText(){
 }
 function applyNet(){
   try{if(NAT&&NAT.setMode)NAT.setMode(SET.net!=='offline');}catch(e){}
-  const nn=$('netNote');if(nn)nn.textContent=netText();
+  document.querySelectorAll('.netsw').forEach(el=>{el.checked=SET.net!=='offline';const pl=el.closest('.netpill');if(pl){pl.classList.toggle('on',el.checked);pl.querySelector('.np-t').textContent=el.checked?'Online':'Offline';}});
   try{updUI();}catch(e){}
   updGenUI();
 }
@@ -579,22 +660,36 @@ function gemMsg(st,m){
   if(st===429)return 'Kuota Gemini habis. Tunggu sebentar lalu coba lagi.';
   return 'Gemini menjawab kesalahan '+st+(m?': '+m.slice(0,120):'')+'.';
 }
+const KEYRE=/^AIza[0-9A-Za-z_\-]{30,}$/;
+let gemAuto='';
+function natLlm(method,arg,signal){
+  if(signal&&signal.aborted)return Promise.reject(Object.assign(new Error('Dibatalkan'),{name:'AbortError'}));
+  const onAb=()=>{try{NAT.llmCancel();}catch(e){}};
+  if(signal)signal.addEventListener('abort',onAb,{once:true});
+  return natCall(method,arg).then(r=>{if(signal)signal.removeEventListener('abort',onAb);if(r&&r.status===-3)throw Object.assign(new Error('Dibatalkan'),{name:'AbortError'});return r;});
+}
 async function geminiCall(prompt,signal){
   const key=(SET.gKey||'').trim();
   if(!key)throw new Error('Isi kunci API Gemini di Pengaturan.');
-  const model=(SET.gModel||'').trim()||'gemini-flash-latest';
-  let r;
-  try{
-    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,
-      headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:8192}})});
-  }catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Tidak bisa menghubungi Google. Periksa koneksi internet.');}
-  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||'';}catch(e){}throw new Error(gemMsg(r.status,m));}
-  const j=await r.json();
-  const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
-  const text=parts.map(p=>p.text||'').join('');
-  if(!text.trim())throw new Error('Model tidak mengembalikan teks (mungkin diblokir filter). Coba teks sumber lain.');
-  return text;
+  if(!NAT||!NAT.llmGemini)throw new Error('Generator butuh aplikasi Android terbaru.');
+  const ask=m=>natLlm('llmGemini',JSON.stringify({key,model:m,prompt}),signal);
+  let model=(SET.gModel||'').trim()||gemAuto||'gemini-flash-latest';
+  let r=await ask(model);
+  if(r&&!r.ok&&r.status===404){
+    const ml=await natLlm('llmModels',key,signal);
+    if(ml&&ml.ok&&ml.models&&ml.models.length){
+      const pick=ml.models.find(n=>/flash/.test(n)&&!/lite|image|tts|live|audio|thinking|exp/.test(n))||ml.models.find(n=>/flash/.test(n))||ml.models[0];
+      gemAuto=pick;r=await ask(pick);
+    }
+  }
+  if(!r||!r.ok){
+    const st=r?r.status:0,m=r&&r.message||'';
+    if(r&&r.code==='offline')throw new Error(r.message);
+    if(st===-1)throw new Error('Gemini tidak mengembalikan teks'+(m?' ('+m+')':'')+'. Coba teks sumber lain atau ulangi.');
+    if(st<=0)throw new Error(m||'Tidak bisa menghubungi Google. Periksa koneksi internet.');
+    throw new Error(gemMsg(st,m));
+  }
+  return r.text;
 }
 async function llmCall(prompt,o){
   o=o||{};
@@ -631,11 +726,11 @@ function updGenUI(){
   if(SET.net==='offline'){t='Mode offline aktif';m='Generator memakai model bahasa lewat internet. Pindah ke mode online untuk memakainya.';btn='net';}
   else if(navigator.onLine===false){t='Tidak ada koneksi internet';m='Sambungkan perangkat ke internet, lalu coba lagi.';}
   else if(!kind){t='Generator belum tersedia di sini';m='Generator berjalan di versi web TAQTI’ yang terhubung ke Claude, atau di aplikasi Android dengan kunci API Gemini.';}
-  else if(kind==='gemini'&&!(SET.gKey||'').trim()){t='Isi kunci API Gemini dulu';m='Buka Pengaturan, tempel kunci API Gemini milik Anda (gratis dari Google AI Studio), lalu kembali ke sini.';btn='set';}
+  else if(kind==='gemini'&&!(SET.gKey||'').trim()){t='Isi kunci API Gemini dulu';m='Ketuk Dapatkan kunci gratis, masuk dengan akun Google, buat dan salin kuncinya. Kembali ke sini lalu ketuk Tempel kunci dari papan klip.';btn='key';}
   const locked=!!t;
   $('gLock').hidden=!locked;$('gForm').hidden=locked;$('gOut').hidden=locked;
   $('gLockT').textContent=t;$('gLockM').textContent=m;
-  const b=$('gLockBtn');b.hidden=!btn;b.dataset.act=btn;b.textContent=btn==='net'?'Aktifkan mode online':'Buka Pengaturan';
+  const b=$('gLockBtn');b.hidden=!btn;b.dataset.act=btn;b.textContent=btn==='net'?'Aktifkan mode online':'Tempel kunci dari papan klip';$('gLockBtn2').hidden=btn!=='key';
   $('gHint').textContent=kind==='claude'?'Penulisan memakai Claude dan dihitung ke akun Claude Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di halaman ini.':'Penulisan memakai Gemini lewat kunci API Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di perangkat ini.';
 }
 function gNote(t){const n=$('gNote');n.textContent=t||'';n.hidden=!t;}
@@ -680,7 +775,7 @@ function initGen(){
   buildGen();
   $('gGo').addEventListener('click',genGo);
   $('gStop').addEventListener('click',()=>{if(genCtl)genCtl.abort();});
-  $('gLockBtn').addEventListener('click',()=>{const a=$('gLockBtn').dataset.act;if(a==='net'){SET.net='online';saveSet();syncSettingsUI();applyNet();}else if(a==='set')go(TABS.indexOf('pengaturan'));});
+  $('gLockBtn').addEventListener('click',()=>{const a=$('gLockBtn').dataset.act;if(a==='net'){SET.net='online';saveSet();syncSettingsUI();applyNet();}else if(a==='key')pasteKey();});
   $('gOut').addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t||!GENR)return;
     if(t.id==='gCopyAll'){copyText(GENR.slots.filter(s=>s.res.ok).map(s=>s.a+' * '+s.b).join('\n'));return;}
@@ -690,11 +785,13 @@ function initGen(){
   $('gKey').value=SET.gKey||'';$('gModel').value=SET.gModel||'';
   $('gKey').addEventListener('input',()=>{SET.gKey=$('gKey').value.trim();saveSet();updGenUI();});
   $('gModel').addEventListener('input',()=>{SET.gModel=$('gModel').value.trim();saveSet();});
-  $('gKeyTest').addEventListener('click',async()=>{
-    const m=$('gKeyMsg');m.textContent='Menguji…';
-    try{if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');await geminiCall('Balas hanya dengan satu kata: siap',undefined);m.textContent='Kunci berfungsi.';}
-    catch(e){m.textContent=(e&&e.message)||'Gagal menguji kunci.';}
-  });
+  const useKey=async k=>{SET.gKey=k;saveSet();$('gKey').value=k;updGenUI();await testKey();};
+  async function testKey(){const m=$('gKeyMsg');m.textContent='Menguji…';try{if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');await geminiCall('Balas hanya dengan satu kata: siap');m.textContent='Tersambung. Generator siap dipakai.';return true;}catch(e){m.textContent=(e&&e.message)||'Gagal menguji kunci.';gNote('Kunci tersimpan, tetapi belum tersambung: '+m.textContent);return false;}}
+  const getKey=()=>{let ok=false;try{ok=NATV&&NATV.openUrl&&NATV.openUrl('https://aistudio.google.com/apikey');}catch(e){}if(!ok)toast('Buka aistudio.google.com/apikey di peramban');else toast('Buat kunci, salin, lalu kembali ke sini');};
+  const pasteKey=async()=>{let t='';try{t=(NATV&&NATV.clip&&NATV.clip())||'';}catch(e){}t=t.trim();if(!KEYRE.test(t)){toast('Papan klip belum berisi kunci Gemini');$('gKeyMsg').textContent='Kunci Gemini diawali AIza. Salin kuncinya dari Google AI Studio lalu ketuk Tempel lagi.';return;}await useKey(t);};
+  $('gKeyGet').addEventListener('click',getKey);$('gKeyPaste').addEventListener('click',pasteKey);
+  $('gLockBtn2').addEventListener('click',getKey);
+  $('gKeyTest').addEventListener('click',testKey);
   window.addEventListener('online',applyNet);window.addEventListener('offline',applyNet);
 }
 
@@ -705,7 +802,7 @@ if(!Array.isArray(HIST))seedHist();
 renderHist();
 $('src').value=PRESETS[0][1]+' * '+PRESETS[0][2];setChip(0);
 try{analyzeAll(false);}catch(err){$('out').innerHTML='<div class="notice">Terjadi kesalahan: '+esc(err.message)+'</div>';}
-initAi();initUpdate();initGen();applyNet();
+initAi();initUpdate();initGen();initSwitches();applyNet();
 go(fromHash(),{push:false});
 requestAnimationFrame(()=>moveHL(-1,cur,false));
 })();
