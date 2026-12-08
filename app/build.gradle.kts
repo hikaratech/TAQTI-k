@@ -17,6 +17,12 @@ android {
     versionName = if (ciRun != null) "1.$ciRun" else "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // ID klien OAuth (tipe Web) untuk tautan akun Google. Dibaca dari environment variable atau
+    // gradle.properties, tidak pernah ditulis di kode. Kosong = fitur tautan akun mati.
+    val googleWebClientId = (System.getenv("GOOGLE_WEB_CLIENT_ID") ?: (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: "").trim()
+    require(Regex("[0-9A-Za-z._-]*").matches(googleWebClientId)) { "GOOGLE_WEB_CLIENT_ID berisi karakter tidak valid" }
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -77,5 +83,8 @@ dependencies {
   implementation("androidx.activity:activity-ktx:1.10.1")
   implementation(libs.androidx.core.ktx)
   implementation("androidx.webkit:webkit:1.12.1")
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services)
+  implementation(libs.googleid)
   testImplementation(libs.junit)
 }

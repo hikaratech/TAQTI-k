@@ -51,6 +51,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK rilis
+        env:
+          # Opsional: ID klien OAuth (Web) untuk tautan akun Google. Isi di Settings > Secrets and variables > Actions > Variables.
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace

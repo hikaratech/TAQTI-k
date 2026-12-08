@@ -18,3 +18,14 @@ local.properties
 debug.keystore
 *-debug.log
 
+# Rahasia: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+google-services.json
+firebase_applet_config.xml
+secrets.properties

@@ -1,18 +1,20 @@
 package com.example
 
+import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.core.content.FileProvider
+import android.os.Environment
+import android.os.ParcelFileDescriptor
 import org.json.JSONObject
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Periksa pembaruan dan pasang APK terbaru langsung dari dalam aplikasi.
+ * Periksa pembaruan, lalu unduh APK terbaru lewat DownloadManager milik sistem.
+ * Aplikasi ini sengaja TIDAK meminta izin memasang paket: setelah unduhan selesai, pengguna mengetuk
+ * notifikasi unduhan (atau berkas di Unduhan) dan pemasang sistem yang mengurusnya. Ini lebih aman dan
+ * tidak memicu heuristik "pemasang aplikasi lain" di Play Protect.
  * Sumber rilis: GitHub Releases repositori [REPO] (tag `build-N`, N sama dengan versionCode).
  */
 class UpdateManager(private val ctx: Context) {
@@ -21,10 +23,14 @@ class UpdateManager(private val ctx: Context) {
         const val REPO = "hikaratech/TAQTI-k"
         private const val DOWNLOAD_PREFIX = "https://github.com/$REPO/releases/download/"
         private const val APK_NAME = "TAQTI-update.apk"
+        private const val APK_MIME = "application/vnd.android.package-archive"
     }
 
     @Volatile
     var cancelled = false
+
+    private val dm get() = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    private val prefs get() = ctx.getSharedPreferences("upd", Context.MODE_PRIVATE)
 
     fun current(): JSONObject = JSONObject()
         .put("code", BuildConfig.VERSION_CODE)
@@ -60,8 +66,8 @@ class UpdateManager(private val ctx: Context) {
             if (status !in 200..299) return fail("http_$status", "Server rilis menjawab $status.")
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
             val tag = j.optString("tag_name")
-            val n = Regex("(\\d+)$").find(tag)?.value?.toIntOrNull()
-                ?: return fail("bad_tag", "Nama rilis tidak dikenali: $tag")
+            val n = Regex("^build-(\\d{1,9})$").find(tag)?.groupValues?.get(1)?.toIntOrNull()
+                ?: return fail("bad_tag", "Nama rilis tidak dikenali.")
             var url = ""
             var size = 0L
             val assets = j.optJSONArray("assets")
@@ -81,8 +87,8 @@ class UpdateManager(private val ctx: Context) {
             val latest = JSONObject()
                 .put("code", n)
                 .put("tag", tag)
-                .put("name", j.optString("name"))
-                .put("notes", j.optString("body"))
+                .put("name", j.optString("name").take(80))
+                .put("notes", j.optString("body").take(600))
                 .put("published", j.optString("published_at"))
                 .put("url", url)
                 .put("size", size)
@@ -100,89 +106,87 @@ class UpdateManager(private val ctx: Context) {
         }
     }
 
-    private fun apkFile(): File = File(File(ctx.cacheDir, "updates"), APK_NAME)
+    private fun statusOf(id: Long): Int {
+        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (c.moveToFirst()) return c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+        }
+        return -1
+    }
 
-    fun hasDownloaded(): Boolean = apkFile().let { it.exists() && it.length() > 1_000_000 }
+    fun hasDownloaded(): Boolean {
+        val id = prefs.getLong("dl", -1)
+        return id >= 0 && statusOf(id) == DownloadManager.STATUS_SUCCESSFUL
+    }
 
-    /** Unduh APK ke cache aplikasi. Dipanggil dari thread latar. */
+    private fun isApk(id: Long): Boolean = try {
+        ParcelFileDescriptor.AutoCloseInputStream(dm.openDownloadedFile(id)).use { s ->
+            s.read() == 'P'.code && s.read() == 'K'.code
+        }
+    } catch (e: Exception) {
+        false
+    }
+
+    /** Unduh APK lewat DownloadManager sistem. Dipanggil dari thread latar. */
     fun download(url: String, onProgress: (Long, Long) -> Unit): JSONObject {
         if (!url.startsWith(DOWNLOAD_PREFIX)) return fail("bad_url", "Alamat unduhan tidak diizinkan.")
         cancelled = false
-        val dir = File(ctx.cacheDir, "updates")
-        dir.mkdirs()
-        dir.listFiles()?.forEach { it.delete() }
-        val tmp = File(dir, "$APK_NAME.part")
-        try {
-            val c = open(url, "application/octet-stream")
-            val status = c.responseCode
-            if (status !in 200..299) return fail("http_$status", "Unduhan gagal: server menjawab $status.")
-            val total = c.contentLengthLong
-            var done = 0L
-            var last = 0L
-            c.inputStream.use { input ->
-                tmp.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        if (cancelled) {
-                            tmp.delete()
-                            return fail("cancelled", "Unduhan dibatalkan.")
+        val old = prefs.getLong("dl", -1)
+        if (old >= 0) try { dm.remove(old) } catch (e: Exception) {}
+        prefs.edit().remove("dl").apply()
+        val id = try {
+            dm.enqueue(
+                DownloadManager.Request(Uri.parse(url))
+                    .setTitle("TAQTI' pembaruan")
+                    .setDescription("Ketuk untuk memasang")
+                    .setMimeType(APK_MIME)
+                    .addRequestHeader("User-Agent", "TAQTI-updater/${BuildConfig.VERSION_NAME}")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, APK_NAME)
+            )
+        } catch (e: Exception) {
+            return fail("error", "Unduhan tidak bisa dimulai: ${e.message ?: e.javaClass.simpleName}")
+        }
+        prefs.edit().putLong("dl", id).apply()
+        while (true) {
+            if (cancelled) {
+                try { dm.remove(id) } catch (e: Exception) {}
+                prefs.edit().remove("dl").apply()
+                return fail("cancelled", "Unduhan dibatalkan.")
+            }
+            dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+                if (!c.moveToFirst()) return fail("error", "Unduhan dibatalkan dari luar aplikasi.")
+                val st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                onProgress(done, total)
+                when (st) {
+                    DownloadManager.STATUS_SUCCESSFUL -> {
+                        if (!isApk(id)) {
+                            try { dm.remove(id) } catch (e: Exception) {}
+                            prefs.edit().remove("dl").apply()
+                            return fail("bad_file", "Berkas yang diunduh bukan APK yang valid.")
                         }
-                        val r = input.read(buf)
-                        if (r < 0) break
-                        output.write(buf, 0, r)
-                        done += r
-                        val now = System.currentTimeMillis()
-                        if (now - last > 120) {
-                            last = now
-                            onProgress(done, total)
-                        }
+                        return JSONObject().put("ok", true).put("size", done)
+                    }
+                    DownloadManager.STATUS_FAILED -> {
+                        val why = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+                        prefs.edit().remove("dl").apply()
+                        return fail(
+                            "error",
+                            if (why == DownloadManager.ERROR_INSUFFICIENT_SPACE) "Ruang penyimpanan tidak cukup."
+                            else "Unduhan gagal (kode $why). Periksa koneksi lalu coba lagi."
+                        )
                     }
                 }
             }
-            onProgress(done, total)
-            if (total > 0 && done != total) {
-                tmp.delete()
-                return fail("incomplete", "Unduhan terputus sebelum selesai. Coba lagi.")
-            }
-            val head = ByteArray(2)
-            tmp.inputStream().use { it.read(head) }
-            if (head[0] != 'P'.code.toByte() || head[1] != 'K'.code.toByte()) {
-                tmp.delete()
-                return fail("bad_file", "Berkas yang diunduh bukan APK yang valid.")
-            }
-            val out = apkFile()
-            if (!tmp.renameTo(out)) {
-                tmp.copyTo(out, overwrite = true)
-                tmp.delete()
-            }
-            return JSONObject().put("ok", true).put("size", out.length())
-        } catch (e: java.net.UnknownHostException) {
-            tmp.delete()
-            return fail("offline", "Tidak ada koneksi internet.")
-        } catch (e: Exception) {
-            tmp.delete()
-            return fail("error", "Unduhan gagal: ${e.message ?: e.javaClass.simpleName}")
+            Thread.sleep(250)
         }
     }
 
-    /** Buka pemasang paket Android untuk APK yang sudah diunduh. Harus dipanggil dari thread utama. */
+    /** Buka daftar Unduhan sistem; dari sana pengguna mengetuk APK untuk memasang. Harus dari thread utama. */
     fun install(): JSONObject {
-        val f = apkFile()
-        if (!f.exists()) return fail("missing", "Berkas pembaruan belum diunduh.")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.packageManager.canRequestPackageInstalls()) {
-            val i = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            ctx.startActivity(i)
-            return fail(
-                "need_permission",
-                "Izinkan TAQTI' memasang aplikasi di layar yang terbuka, lalu kembali dan ketuk Pasang lagi."
-            )
-        }
-        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
-        val i = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        ctx.startActivity(i)
+        if (!hasDownloaded()) return fail("missing", "Berkas pembaruan belum diunduh.")
+        ctx.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return JSONObject().put("ok", true)
     }
 }
