@@ -97,16 +97,30 @@ class TaqtiWebActivity : ComponentActivity() {
 
     /** Jembatan JavaScript: hanya info versi dan pembaruan aplikasi. Harakat dikerjakan model di dalam halaman. */
     inner class Bridge {
+        /** Mode offline dari Pengaturan: semua akses jaringan dari sisi aplikasi ditolak. */
+        @Volatile private var offline = false
+
+        private fun offlineResult(): JSONObject =
+            JSONObject().put("ok", false).put("code", "offline").put("message", "Mode offline aktif. Pindah ke mode online di Pengaturan.")
+
+        @JavascriptInterface
+        fun setMode(online: Boolean) {
+            offline = !online
+            if (offline) updater.cancelled = true
+        }
+
         @JavascriptInterface
         fun appInfo(): String = updater.current().put("update", true).toString()
 
         @JavascriptInterface
         fun updCheck(id: String) {
+            if (offline) { emit(id, "result", offlineResult()); return }
             Thread { emit(id, "result", updater.check()) }.start()
         }
 
         @JavascriptInterface
         fun updDownload(id: String, url: String) {
+            if (offline) { emit(id, "result", offlineResult()); return }
             Thread {
                 val r = updater.download(url) { done, total ->
                     emit(id, "progress", JSONObject().put("done", done).put("total", total))

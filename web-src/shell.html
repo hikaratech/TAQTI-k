@@ -183,7 +183,7 @@ th{font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;
 input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
 /* tab bar (floating pill, sliding highlight; tahan lalu geser seperti iOS 26) */
 .tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none;z-index:30;transform:translateZ(0)}
-.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .26s cubic-bezier(.3,1.35,.4,1)}
+.tabs{pointer-events:auto;position:relative;width:min(100%,440px);display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:30px;background:var(--bar-bg);box-shadow:var(--bar-shadow);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .26s cubic-bezier(.3,1.35,.4,1)}
 .tabs.lift{transform:scale(1.035)}
 .hl{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:24px;background:var(--bar-hl);border:1px solid transparent;transition:left .2s cubic-bezier(.3,.8,.3,1),width .2s cubic-bezier(.3,.8,.3,1),transform .26s cubic-bezier(.3,1.35,.4,1),background .2s,box-shadow .2s,border-color .2s}
 .tabs.lift .hl{transform:scale(1.13,1.2);background:color-mix(in srgb,var(--bar-hl) 80%,var(--fg) 20%);border-color:color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent)}
@@ -215,6 +215,39 @@ html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backd
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:40}
 @media (max-width:520px){.lines{grid-template-columns:1fr}.bahr>.ar{font-size:1.7rem}}
 @media (prefers-reduced-motion:reduce){.hl,.tabs,.page.in-r,.page.in-l{transition:none;animation:none}}
+
+/* splash: tile pops in, two logo pieces assemble, sheen sweeps, then fades out */
+#splash{--S:min(54vmin,300px);position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--S)*.2);transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+.spl-stage{position:relative;width:var(--S);height:var(--S);margin-top:calc(var(--S)*.26)}
+.spl-tile{position:absolute;inset:0;border-radius:20%;background:linear-gradient(135deg,#fefefe,#d4d8de);box-shadow:0 20px 44px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.07);overflow:hidden;opacity:0;transform:scale(.78);animation:splTile .6s cubic-bezier(.2,.9,.25,1.12) .05s forwards}
+.spl-sheen{position:absolute;inset:-25%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);transform:translateX(-130%);animation:splSheen .95s cubic-bezier(.4,0,.2,1) 1.05s forwards}
+.spl-l{position:absolute;left:19%;top:-27.2%;width:62.3%;height:auto;opacity:0;will-change:transform,opacity,filter;pointer-events:none;user-select:none}
+.spl-body{animation:splUp .8s cubic-bezier(.16,1,.3,1) .32s forwards}
+.spl-top{animation:splDown .8s cubic-bezier(.16,1,.3,1) .52s forwards}
+.spl-name{font:500 calc(var(--S)*.1)/1.2 var(--ui);letter-spacing:.14em;color:var(--fg);opacity:0;display:flex;gap:.7em;align-items:baseline;animation:splName .6s ease 1s forwards}
+.spl-name .ar{font-size:1.25em;letter-spacing:0;color:var(--accent)}
+@keyframes splTile{to{opacity:1;transform:none}}
+@keyframes splUp{from{opacity:0;transform:translateY(16%) scale(.96);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes splDown{from{opacity:0;transform:translateY(-16%) scale(.96);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes splSheen{to{transform:translateX(130%)}}
+@keyframes splName{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.spl-tile,.spl-l,.spl-name{animation:none;opacity:1;transform:none}.spl-sheen{display:none}}
+
+/* generator syiʿr + mode jaringan */
+[hidden]{display:none!important}
+input[type=password],input[type=text],input[type=number]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.gfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:10px}
+.gfields label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;min-width:0}
+.gfields select,.gfields input{font-weight:400;font-size:.95rem;width:100%}
+#gSrc{font:1.3rem/2 var(--ar);direction:rtl;min-height:7rem}
+.gb{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gb.bad{border-color:var(--warn)}
+.gb .ar{font-size:1.4rem;line-height:1.9;text-align:right}
+.gb .gm{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:.8rem}
+.gb .gm .why{flex-basis:100%;color:var(--warn)}
+.gtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.gtop h2{margin:0;font-size:1.05rem}
 </style>
 <script>try{if(window.TaqtiNative)document.documentElement.classList.add('native');}catch(e){}</script>
 
@@ -252,6 +285,31 @@ html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backd
   <section id="out" aria-live="polite" style="display:flex;flex-direction:column;gap:14px"></section>
 </section>
 
+<section class="page" id="p-generator" role="tabpanel" aria-labelledby="t-generator" hidden>
+  <div class="ph"><h1>Generator <span class="ar" lang="ar">نظم</span></h1></div>
+  <p class="sub">Ubah teks Arab bebas menjadi bait yang terikat wazan dan qāfiyah pilihan Anda. Model bahasa menulis, lalu mesin ʿarūḍ memeriksa setiap bait dan memperbaikinya sampai cocok. Hanya bisa dipakai saat online.</p>
+  <section class="panel" id="gLock" hidden>
+    <b id="gLockT">Generator butuh internet</b>
+    <p class="hint" id="gLockM"></p>
+    <div class="row"><button class="btn small" id="gLockBtn" type="button" hidden>Aktifkan mode online</button></div>
+  </section>
+  <section class="panel" id="gForm">
+    <div><label class="t" for="gSrc">Teks Arab sumber (belum berwazan)</label>
+      <textarea id="gSrc" lang="ar" spellcheck="false" placeholder="اكتب هنا نثرًا أو أفكارًا أو أبياتًا غير موزونة"></textarea></div>
+    <div class="gfields">
+      <label>Wazan (bahr)<select id="gBahr"></select></label>
+      <label>Bentuk<select id="gVar"></select></label>
+      <label>Jumlah bait<input type="number" id="gN" min="1" max="20" value="4" inputmode="numeric"></label>
+      <label>Huruf rawī<select id="gRawi"></select></label>
+      <label>Harakat rawī<select id="gHar"></select></label>
+    </div>
+    <div class="row"><button class="btn" id="gGo" type="button">Buat syiʿr</button><button class="btn ghost" id="gStop" type="button" hidden>Berhenti</button></div>
+    <div id="gNote" class="notice info" role="status" hidden></div>
+    <p class="hint" id="gHint"></p>
+  </section>
+  <section id="gOut" style="display:flex;flex-direction:column;gap:12px" aria-live="polite"></section>
+</section>
+
 <section class="page" id="p-riwayat" role="tabpanel" aria-labelledby="t-riwayat" hidden>
   <div class="ph"><h1>Riwayat <span class="ar" lang="ar">السجل</span></h1>
     <button class="tgl" id="hclear" type="button">Hapus semua</button></div>
@@ -282,9 +340,22 @@ html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backd
       <small class="hint">ا untuk huruf berharakat, ه untuk huruf sukun atau mad.</small></div>
   </section>
   <section class="panel">
+    <div class="setcol"><b>Mode jaringan</b><div class="segm" id="segNet">
+      <button type="button" data-v="online" aria-pressed="false">Online</button><button type="button" data-v="offline" aria-pressed="false">Offline</button></div>
+      <small class="hint" id="netNote"></small></div>
+  </section>
+  <section class="panel">
     <div class="setcol"><b>Harakat AI</b>
       <small class="hint" id="aiStatus">Memuat model…</small>
       <small class="hint">Model dilatih dari teks Arab berharakat (hadis dan Al-Qur'an) dan berjalan penuh di perangkat. Hasilnya bisa keliru pada syair, jadi periksa sebelum dipakai.</small></div>
+  </section>
+  <section class="panel nativeOnly" id="gemPanel">
+    <div class="setcol"><b>Generator syiʿr (Gemini)</b>
+      <small class="hint">Generator memakai model bahasa lewat internet. Isi kunci API Gemini milik Anda (gratis dari Google AI Studio). Kunci disimpan hanya di perangkat ini dan hanya dikirim ke Google saat membuat syiʿr.</small>
+      <input type="password" id="gKey" placeholder="Kunci API Gemini" autocomplete="off" spellcheck="false" aria-label="Kunci API Gemini">
+      <input type="text" id="gModel" placeholder="gemini-flash-latest" autocomplete="off" spellcheck="false" aria-label="Nama model Gemini">
+      <div class="row"><button class="btn small" id="gKeyTest" type="button">Uji kunci</button></div>
+      <small class="hint" id="gKeyMsg" role="status"></small></div>
   </section>
   <section class="panel nativeOnly" id="updPanel">
     <div class="setcol"><b>Pembaruan aplikasi</b>
@@ -305,11 +376,15 @@ html.native .tabs{background:var(--bar-solid);-webkit-backdrop-filter:none;backd
 
 <nav class="tabbar" aria-label="Navigasi utama"><div class="tabs" role="tablist" id="tabs"><span class="hl" id="hl"></span>
   <button class="tab" role="tab" id="t-taqti" aria-controls="p-taqti" type="button"><svg viewBox="0 0 24 24"><path d="M4.5 10v4M8.5 6v12M12.5 9v6M16.5 4v16M20.5 10v4"/></svg><span>Taqti'</span></button>
+  <button class="tab" role="tab" id="t-generator" aria-controls="p-generator" type="button"><svg viewBox="0 0 24 24"><path d="M11 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Generator</span></button>
   <button class="tab" role="tab" id="t-riwayat" aria-controls="p-riwayat" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span>Riwayat</span></button>
   <button class="tab" role="tab" id="t-pustaka" aria-controls="p-pustaka" type="button"><svg viewBox="0 0 24 24"><path d="M3.5 5.8c2.8-1 5.6-.8 8.5.9 2.9-1.7 5.700-1.900 8.500-.9v12.400c-2.800-1-5.600-.8-8.500.9-2.900-1.700-5.700-1.900-8.500-.9zM12 6.700v12.400"/></svg><span>Pustaka</span></button>
   <button class="tab" role="tab" id="t-pengaturan" aria-controls="p-pengaturan" type="button"><svg viewBox="0 0 24 24"><path d="M4 6.500h16M4 12h16M4 17.500h16"/><circle cx="9" cy="6.500" r="2.200" fill="var(--bar-bg)"/><circle cx="15.500" cy="12" r="2.200" fill="var(--bar-bg)"/><circle cx="8" cy="17.500" r="2.200" fill="var(--bar-bg)"/></svg><span>Pengaturan</span></button>
 </div></nav>
 <div class="toast" id="toast" hidden></div>
+<div id="splash" aria-hidden="true"><div class="spl-stage"><div class="spl-tile"><i class="spl-sheen"></i></div><img class="spl-l spl-body" alt="" src="data:image/webp;base64,{{SPL_BODY}}"><img class="spl-l spl-top" alt="" src="data:image/webp;base64,{{SPL_TOP}}"></div><div class="spl-name"><span>TAQTI'</span><span class="ar" lang="ar">تقطيع</span></div></div>
+<script>(function(){var s=document.getElementById('splash');if(!s)return;var d=false;function end(){if(d)return;d=true;s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},520);}var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}setTimeout(end,rm?500:2250);s.addEventListener('pointerdown',end);})();</script>
+
 
 <script>
 /*ENGINE*/

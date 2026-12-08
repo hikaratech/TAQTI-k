@@ -32,25 +32,41 @@ jobs:
             keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Kunci rilis dari Secrets (opsional)
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_B64" ]; then
+            echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Memakai kunci rilis dari Secrets"
+          else
+            echo "Secrets kunci rilis belum diisi, memakai kunci bawaan repo"
+          fi
+
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APK debug
+      - name: Build APK rilis
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TAQTI-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: TAQTI-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Terbitkan APK di Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/*.apk TAQTI-debug.apk
-          gh release create "build-${{ github.run_number }}" TAQTI-debug.apk --title "TAQTI' build ${{ github.run_number }}" --notes "$(git log -1 --pretty=%B)"
+          cp app/build/outputs/apk/release/*.apk TAQTI.apk
+          gh release create "build-${{ github.run_number }}" TAQTI.apk --title "TAQTI' build ${{ github.run_number }}" --notes "$(git log -1 --pretty=%B)"
 
       - name: Simpan salinan APK di cabang apk
         run: |
@@ -58,6 +74,6 @@ jobs:
           git config user.email actions@github.com
           git checkout --orphan apk
           git rm -rf -q --cached .
-          git add -f TAQTI-debug.apk
+          git add -f TAQTI.apk
           git commit -qm "APK build ${{ github.run_number }}"
           git push -f origin apk

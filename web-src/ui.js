@@ -27,7 +27,7 @@ const PRESETS=[
 const mem={};
 function sget(k,def){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v);}catch(e){}return k in mem?mem[k]:def;}
 function sput(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',autoUpd:true},sget('taqti.set.v1',{}));
+const SET=Object.assign({theme:'system',accent:'gold',relaxed:true,silah:true,ramz:'ah',autoUpd:true,net:'online',gKey:'',gModel:''},sget('taqti.set.v1',{}));
 const saveSet=()=>sput('taqti.set.v1',SET);
 let HIST=sget('taqti.hist.v1',null);
 const saveHist=()=>sput('taqti.hist.v1',HIST);
@@ -272,6 +272,7 @@ function fillLibRamz(){document.querySelectorAll('[data-lib-ramz]').forEach(el=>
 function syncSettingsUI(){
   document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.theme)));
   document.querySelectorAll('#segRamz button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SET.ramz)));
+  document.querySelectorAll('#segNet button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(SET.net==='offline'?'offline':'online'))));
   $('sRel').checked=SET.relaxed;$('sSil').checked=SET.silah;
   document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed',String(s.dataset.k===SET.accent)));
   const cu=$('custom');if(cu&&/^#[0-9a-f]{6}$/i.test(SET.accent))cu.value=SET.accent;
@@ -284,7 +285,7 @@ function buildSwatches(){
 }
 function reAnalyzeIfAny(){if($('src').value.trim()){analyzeAll(false);}else render();fillLibRamz();renderHist();}
 /* ---------- tabs ---------- */
-const TABS=['taqti','riwayat','pustaka','pengaturan'];
+const TABS=['taqti','generator','riwayat','pustaka','pengaturan'];
 let cur=-1;
 const tabEls=TABS.map(n=>$('t-'+n));
 const pageEls=TABS.map(n=>$('p-'+n));
@@ -391,6 +392,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.del){HIST=HIST.filter(x=>x.id!==t.dataset.del);saveHist();renderHist();return;}
   if(t.dataset.try){const p=PRESETS[+t.dataset.try];$('src').value=p[1]+' * '+p[2];$('mode').value='bayt';$('isKit').checked=false;setChip(+t.dataset.try);analyzeAll(true);go(0);return;}
   if(t.closest('#segTheme')){SET.theme=t.dataset.v;saveSet();applyLook();syncSettingsUI();return;}
+  if(t.closest('#segNet')){SET.net=t.dataset.v==='offline'?'offline':'online';saveSet();syncSettingsUI();applyNet();toast(SET.net==='offline'?'Mode offline':'Mode online');return;}
   if(t.closest('#segRamz')){SET.ramz=t.dataset.v;saveSet();applyLook();syncSettingsUI();reAnalyzeIfAny();return;}
   if(t.classList.contains('swatch')){SET.accent=t.dataset.k;saveSet();applyLook();syncSettingsUI();return;}
 });
@@ -412,7 +414,7 @@ $('src').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Ente
 ['mode','isKit'].forEach(id=>$(id).addEventListener('change',()=>{aiBusy(!!aiCtl);if($('src').value.trim())analyzeAll(false);}));
 $('sRel').addEventListener('change',()=>{SET.relaxed=$('sRel').checked;saveSet();reAnalyzeIfAny();});
 $('sSil').addEventListener('change',()=>{SET.silah=$('sSil').checked;saveSet();reAnalyzeIfAny();});
-$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=Math.max(0,Math.min(3,cur+(e.key==='ArrowRight'?1:-1)));go(n);tabEls[n].focus();}});
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=Math.max(0,Math.min(TABS.length-1,cur+(e.key==='ArrowRight'?1:-1)));go(n);tabEls[n].focus();}});
 window.addEventListener('hashchange',()=>go(fromHash(),{push:false}));
 window.addEventListener('resize',()=>moveHL(-1,cur,false));
 if(window.ResizeObserver)new ResizeObserver(()=>{if(cur>=0)moveHL(-1,cur,false);}).observe($('tabs'));
@@ -422,7 +424,7 @@ let SAMPLE=null,aiCtl=null,tkLoad=null;
 const skel=s=>String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ٱ/g,'ا').replace(/\s+/g,'');
 function loadModel(){
   if(TK.ready)return Promise.resolve();
-  if(!tkLoad)tkLoad=fetch('model.bin').then(r=>{if(!r.ok)throw new Error('model');return r.arrayBuffer();}).then(buf=>{TK.load(buf);}).catch(e=>{tkLoad=null;throw e;});
+  if(!tkLoad)tkLoad=(window.__MODEL_B64?Promise.resolve().then(()=>{const b=atob(window.__MODEL_B64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;}):fetch('model.bin').then(r=>{if(!r.ok)throw new Error('model');return r.arrayBuffer();})).then(buf=>{TK.load(buf);}).catch(e=>{tkLoad=null;throw e;});
   return tkLoad;
 }
 const tick=()=>new Promise(r=>setTimeout(r,0));
@@ -504,11 +506,12 @@ function updUI(){
   bar.hidden=UPD.st!=='downloading';can.hidden=UPD.st!=='downloading';
   btn.disabled=UPD.st==='checking'||UPD.st==='downloading';
   btn.textContent={idle:'Periksa pembaruan',checking:'Memeriksa…',uptodate:'Periksa lagi',available:'Unduh dan pasang'+(L&&L.size?' ('+mb(L.size)+')':''),downloading:'Mengunduh…',ready:'Pasang sekarang',error:'Coba lagi'}[UPD.st];
-  tabEls[3].classList.toggle('has-upd',UPD.st==='available'||UPD.st==='ready');
+  tabEls[TABS.indexOf('pengaturan')].classList.toggle('has-upd',UPD.st==='available'||UPD.st==='ready');
 }
 function updSay(t){$('updMsg').textContent=t;}
 async function updCheck(silent){
   if(!NAT||UPD.busy)return;
+  if(!netOn()){if(!silent)updSay(SET.net==='offline'?'Mode offline aktif. Pindah ke mode online untuk memeriksa pembaruan.':'Perangkat tidak tersambung internet.');return;}
   UPD.busy=true;UPD.st='checking';updUI();if(!silent)updSay('');
   const r=await natCall('updCheck');
   UPD.busy=false;
@@ -523,6 +526,7 @@ async function updCheck(silent){
 }
 async function updGet(){
   if(!NAT||UPD.busy||!UPD.latest)return;
+  if(!netOn()){updSay('Mode offline aktif atau tidak ada internet.');return;}
   UPD.busy=true;UPD.st='downloading';updUI();$('updFill').style.width='0%';updSay('Mengunduh 0%');
   const r=await natCall('updDownload',UPD.latest.url,p=>{const pc=p.total>0?Math.round(p.done*100/p.total):0;$('updFill').style.width=pc+'%';updSay('Mengunduh '+(p.total>0?pc+'% ('+mb(p.done)+' dari '+mb(p.total)+')':mb(p.done)));});
   UPD.busy=false;
@@ -549,8 +553,151 @@ function initUpdate(){
   $('sAuto').addEventListener('change',()=>{SET.autoUpd=$('sAuto').checked;saveSet();});
   const an=$('aboutNote');if(an)an.textContent="TAQTI' untuk Android. Riwayat dan pengaturan tersimpan di perangkat ini. Semua analisis dan harakat berjalan di perangkat, hanya Periksa pembaruan yang memakai internet.";
   updUI();
-  if(SET.autoUpd!==false)setTimeout(()=>updCheck(true),2500);
+  if(SET.autoUpd!==false&&SET.net!=='offline')setTimeout(()=>updCheck(true),2500);
 }
+/* ---------- mode jaringan ---------- */
+const netOn=()=>SET.net!=='offline'&&navigator.onLine!==false;
+function netText(){
+  if(SET.net==='offline')return 'Offline: aplikasi tidak mengakses internet sama sekali. Taqṭīʿ dan Harakat AI tetap jalan di perangkat. Periksa pembaruan dan Generator syiʿr dinonaktifkan.';
+  return 'Online: Periksa pembaruan dan Generator syiʿr bisa dipakai.'+(navigator.onLine===false?' Perangkat sedang tidak tersambung internet.':'');
+}
+function applyNet(){
+  try{if(NAT&&NAT.setMode)NAT.setMode(SET.net!=='offline');}catch(e){}
+  const nn=$('netNote');if(nn)nn.textContent=netText();
+  try{updUI();}catch(e){}
+  updGenUI();
+}
+/* ---------- model bahasa untuk Generator: Claude di versi web, Gemini di aplikasi Android ---------- */
+const CLAUDE=(window.claude&&typeof window.claude.use==='function')?window.claude:null;
+let claudeS;
+async function claudeSample(){if(!CLAUDE)return null;if(claudeS===undefined){try{claudeS=await CLAUDE.use('sample');}catch(e){claudeS=null;}}return claudeS;}
+const llmKind=()=>CLAUDE?'claude':(NAT?'gemini':null);
+function gemMsg(st,m){
+  if(st===400&&/api key|API_KEY/i.test(m))return 'Kunci API Gemini tidak valid.';
+  if(st===401||st===403)return 'Kunci API Gemini ditolak. Periksa kuncinya dan pastikan Generative Language API aktif.';
+  if(st===404)return 'Nama model tidak ditemukan. Kosongkan kolom model di Pengaturan agar memakai bawaan.';
+  if(st===429)return 'Kuota Gemini habis. Tunggu sebentar lalu coba lagi.';
+  return 'Gemini menjawab kesalahan '+st+(m?': '+m.slice(0,120):'')+'.';
+}
+async function geminiCall(prompt,signal){
+  const key=(SET.gKey||'').trim();
+  if(!key)throw new Error('Isi kunci API Gemini di Pengaturan.');
+  const model=(SET.gModel||'').trim()||'gemini-flash-latest';
+  let r;
+  try{
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:8192}})});
+  }catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Tidak bisa menghubungi Google. Periksa koneksi internet.');}
+  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||'';}catch(e){}throw new Error(gemMsg(r.status,m));}
+  const j=await r.json();
+  const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+  const text=parts.map(p=>p.text||'').join('');
+  if(!text.trim())throw new Error('Model tidak mengembalikan teks (mungkin diblokir filter). Coba teks sumber lain.');
+  return text;
+}
+async function llmCall(prompt,o){
+  o=o||{};
+  if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');
+  if(llmKind()==='claude'){
+    const s=await claudeSample();
+    if(!s)throw new Error('Claude tidak tersedia di halaman ini.');
+    try{const r=await s(prompt,{modelTier:'default',cache:false,signal:o.signal});return r.text;}
+    catch(e){if(e&&e.code==='not_granted')throw new Error('Izin memakai Claude ditolak.');if(e&&e.code==='rate_limited')throw new Error('Terlalu banyak permintaan. Tunggu sebentar.');throw new Error((e&&e.message)||'Claude gagal menjawab.');}
+  }
+  if(llmKind()==='gemini')return geminiCall(prompt,o.signal);
+  throw new Error('Generator tidak tersedia di sini.');
+}
+/* ---------- Generator syiʿr ---------- */
+const RAWI='ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء'.split(' ');
+const HARO=[['','Bebas'],['u','Ḍammah'],['a','Fatḥah'],['i','Kasrah'],['0','Sukūn (muqayyadah)']];
+let genCtl=null,GENR=null;
+function buildGen(){
+  const bs=$('gBahr');
+  BAHRS.forEach(B=>{const o=document.createElement('option');o.value=B.id;o.textContent=B.ar+' · '+B.id_;bs.appendChild(o);});
+  bs.value='tawil';fillGenVar();
+  const rs=$('gRawi');rs.innerHTML='<option value="">Bebas (dipilih model)</option>'+RAWI.map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+  $('gHar').innerHTML=HARO.map(h=>'<option value="'+h[0]+'">'+h[1]+'</option>').join('');
+  bs.addEventListener('change',fillGenVar);
+}
+function fillGenVar(){
+  const B=BAHRS.find(b=>b.id===$('gBahr').value);
+  $('gVar').innerHTML=GEN.variantsOf(B).map(v=>'<option value="'+v.key+'">'+esc(v.lab)+'</option>').join('');
+}
+function updGenUI(){
+  if(!$('gLock'))return;
+  const kind=llmKind(),on=netOn();
+  let t='',m='',btn='';
+  if(SET.net==='offline'){t='Mode offline aktif';m='Generator memakai model bahasa lewat internet. Pindah ke mode online untuk memakainya.';btn='net';}
+  else if(navigator.onLine===false){t='Tidak ada koneksi internet';m='Sambungkan perangkat ke internet, lalu coba lagi.';}
+  else if(!kind){t='Generator belum tersedia di sini';m='Generator berjalan di versi web TAQTI’ yang terhubung ke Claude, atau di aplikasi Android dengan kunci API Gemini.';}
+  else if(kind==='gemini'&&!(SET.gKey||'').trim()){t='Isi kunci API Gemini dulu';m='Buka Pengaturan, tempel kunci API Gemini milik Anda (gratis dari Google AI Studio), lalu kembali ke sini.';btn='set';}
+  const locked=!!t;
+  $('gLock').hidden=!locked;$('gForm').hidden=locked;$('gOut').hidden=locked;
+  $('gLockT').textContent=t;$('gLockM').textContent=m;
+  const b=$('gLockBtn');b.hidden=!btn;b.dataset.act=btn;b.textContent=btn==='net'?'Aktifkan mode online':'Buka Pengaturan';
+  $('gHint').textContent=kind==='claude'?'Penulisan memakai Claude dan dihitung ke akun Claude Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di halaman ini.':'Penulisan memakai Gemini lewat kunci API Anda. Pemeriksaan wazan dan qāfiyah dilakukan oleh mesin ʿarūḍ di perangkat ini.';
+}
+function gNote(t){const n=$('gNote');n.textContent=t||'';n.hidden=!t;}
+function genBusy(b){$('gGo').hidden=b;$('gStop').hidden=!b;['gSrc','gBahr','gVar','gN','gRawi','gHar'].forEach(i=>{$(i).disabled=b;});}
+function genRender(r,final){
+  const {slots,target,B}=r;
+  const okN=slots.filter(s=>s.res&&s.res.ok).length;
+  let h='<div class="gtop"><h2>'+okN+' dari '+slots.length+' bait lolos pemeriksaan'+(final?'':' (sedang diperbaiki)')+'</h2>'+(okN?'<button class="btn small ghost" type="button" id="gCopyAll">Salin semua</button>':'')+'</div>';
+  slots.forEach((s,i)=>{
+    const ok=s.res&&s.res.ok;
+    const rd=s.res&&s.res.reads&&s.res.reads[0];
+    h+='<div class="gb'+(ok||!s.a?'':' bad')+'">'+(s.a?'<div class="ar" lang="ar">'+esc(s.a)+'</div><div class="ar" lang="ar">'+esc(s.b)+'</div>':'<div class="hint">Belum ditulis.</div>')+
+      '<div class="gm"><span class="pill '+(s.res&&s.res.wazan?'ok':'warn')+'">Wazan '+(s.res&&s.res.wazan?'cocok · '+esc(B.ar):'belum cocok')+'</span>'+
+      (s.a?'<span class="pill '+(s.res.qaf?'ok':'warn')+'">Qāfiyah '+(rd?'rawī '+esc(rd.c):'?')+(s.res.qaf?'':' belum sesuai')+'</span>':'')+
+      (s.a?'<button class="btn small ghost" type="button" data-gan="'+i+'">Analisis</button><button class="btn small ghost" type="button" data-gcp="'+i+'">Salin</button>':'')+
+      (!ok&&s.res&&s.res.notes.length?'<span class="why">'+esc(s.res.notes.join(' '))+'</span>':'')+'</div></div>';
+  });
+  $('gOut').innerHTML=h;GENR=r;
+}
+async function genGo(){
+  if(genCtl)return;
+  const text=$('gSrc').value.trim();
+  if((text.match(/[ء-ي]/g)||[]).length<6){gNote('Tempel teks Arab sumber dulu.');return;}
+  const B=BAHRS.find(b=>b.id===$('gBahr').value);
+  const V=B.variants.find(v=>v.key===$('gVar').value)||null;
+  const n=Math.max(1,Math.min(20,parseInt($('gN').value,10)||4));$('gN').value=n;
+  const pi=PRESETS.find(p=>p[0]===B.ar);
+  genCtl=new AbortController();genBusy(true);gNote('Menyiapkan…');$('gOut').innerHTML='';
+  try{
+    const r=await GEN.run({llm:llmCall,text,n,B,V,rawi:$('gRawi').value||null,har:$('gHar').value||null,relaxed:SET.relaxed,silah:SET.silah,signal:genCtl.signal,example:pi?[pi[1],pi[2]]:null},
+      {status:gNote,progress:(slots)=>genRender({slots,target:null,B},false)});
+    genRender({slots:r.slots,target:r.target,B},true);
+    const ok=r.slots.filter(s=>s.res.ok).length;
+    gNote(ok===r.slots.length?'Semua bait lolos pemeriksaan wazan dan qāfiyah oleh mesin ʿarūḍ.'+(r.target.rawi?' Rawī: '+r.target.rawi+'.':''):
+      ok+' dari '+r.slots.length+' bait lolos. Bait bertanda belum cocok perlu diedit manual atau dibuat ulang. Bait yang tertulis lolos hanya jika mesin ʿarūḍ menyatakan cocok; makna dan kebahasaannya tetap perlu Anda baca.');
+  }catch(e){
+    if(e&&e.name==='AbortError'){gNote('Dihentikan.');if(GENR)genRender(GENR,true);}
+    else gNote((e&&e.message)||'Generator gagal. Coba lagi.');
+  }finally{genCtl=null;genBusy(false);}
+}
+function initGen(){
+  buildGen();
+  $('gGo').addEventListener('click',genGo);
+  $('gStop').addEventListener('click',()=>{if(genCtl)genCtl.abort();});
+  $('gLockBtn').addEventListener('click',()=>{const a=$('gLockBtn').dataset.act;if(a==='net'){SET.net='online';saveSet();syncSettingsUI();applyNet();}else if(a==='set')go(TABS.indexOf('pengaturan'));});
+  $('gOut').addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t||!GENR)return;
+    if(t.id==='gCopyAll'){copyText(GENR.slots.filter(s=>s.res.ok).map(s=>s.a+' * '+s.b).join('\n'));return;}
+    if(t.dataset.gcp!==undefined){const s=GENR.slots[+t.dataset.gcp];copyText(s.a+' * '+s.b);return;}
+    if(t.dataset.gan!==undefined){const s=GENR.slots[+t.dataset.gan];$('src').value=s.a+' * '+s.b;$('mode').value='bayt';$('isKit').checked=false;setChip(-1);analyzeAll(true);go(0);}
+  });
+  $('gKey').value=SET.gKey||'';$('gModel').value=SET.gModel||'';
+  $('gKey').addEventListener('input',()=>{SET.gKey=$('gKey').value.trim();saveSet();updGenUI();});
+  $('gModel').addEventListener('input',()=>{SET.gModel=$('gModel').value.trim();saveSet();});
+  $('gKeyTest').addEventListener('click',async()=>{
+    const m=$('gKeyMsg');m.textContent='Menguji…';
+    try{if(!netOn())throw new Error('Mode offline aktif atau perangkat tidak tersambung internet.');await geminiCall('Balas hanya dengan satu kata: siap',undefined);m.textContent='Kunci berfungsi.';}
+    catch(e){m.textContent=(e&&e.message)||'Gagal menguji kunci.';}
+  });
+  window.addEventListener('online',applyNet);window.addEventListener('offline',applyNet);
+}
+
 /* ---------- boot ---------- */
 applyLook();buildChips();buildSwatches();syncSettingsUI();
 try{buildLib();}catch(err){$('lib').innerHTML='<div class="notice">Pustaka gagal dimuat: '+esc(err.message)+'</div>';}
@@ -558,7 +705,7 @@ if(!Array.isArray(HIST))seedHist();
 renderHist();
 $('src').value=PRESETS[0][1]+' * '+PRESETS[0][2];setChip(0);
 try{analyzeAll(false);}catch(err){$('out').innerHTML='<div class="notice">Terjadi kesalahan: '+esc(err.message)+'</div>';}
-initAi();initUpdate();
+initAi();initUpdate();initGen();applyNet();
 go(fromHash(),{push:false});
 requestAnimationFrame(()=>moveHL(-1,cur,false));
 })();

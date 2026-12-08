@@ -2,9 +2,9 @@ import re,shutil,os
 S='/tmp/claude-0/-home-claude/f4a143b1-c05e-5e9f-8a14-b8b7f56afe77/scratchpad/'
 R='/home/claude/taqti-repo/app/src/main/assets/taqti/'
 os.makedirs(R+'fonts',exist_ok=True)
-eng='\n'.join(open(S+'app/'+f,encoding='utf8').read() for f in ['engine_a.js','engine_b.js','engine_c.js'])+'\n'+open(S+'app2/tashkeel.js',encoding='utf8').read()
+eng='\n'.join(open(S+'app/'+f,encoding='utf8').read() for f in ['engine_a.js','engine_b.js','engine_c.js'])+'\n'+open(S+'app2/tashkeel.js',encoding='utf8').read()+'\n'+open(S+'app2/gen.js',encoding='utf8').read()
 ui=open(S+'app2/ui.js',encoding='utf8').read()
-sh=open(S+'app2/shell.html',encoding='utf8').read().replace('/*ENGINE*/',eng).replace('/*UI*/',ui)
+sh=open(S+'app2/shell.html',encoding='utf8').read().replace('/*ENGINE*/',eng).replace('/*UI*/',ui).replace('{{SPL_TOP}}',open(S+'app2/spl_top.b64').read()).replace('{{SPL_BODY}}',open(S+'app2/spl_body.b64').read())
 title=re.search(r'<title>(.*?)</title>',sh).group(1)
 style=re.search(r'<style>(.*?)</style>',sh,re.S).group(1)
 body=sh.split('</style>',1)[1]
