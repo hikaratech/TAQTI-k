@@ -239,9 +239,18 @@ function loadHist(id){
 /* ---------- library ---------- */
 function buildLib(){
   const grp=(units)=>{const g=[];units.forEach(u=>{let c=g[g.length-1];if(!c||c.ci!==u.comp){c={ci:u.comp,units:[]};g.push(c);}c.units.push(u);});return g;};
-  const feetCards=Object.keys(FOOT).map(k=>{const b=FOOT[k];const g=grp(b.f.units);
-    return `<div class="tcard"><div class="nm ar" lang="ar">${esc(b.ar)}</div><div style="text-align:center" data-lib-ramz="${esc(bitsOf(b.f.units))}"></div>
-    <div class="comps">${g.map(c=>{const t=TY[b.f.comps[c.ci].type]||['s',b.f.comps[c.ci].type];return `<div class="comp ${t[0]}"><span class="ct"><span>${esc(t[1])}</span><span class="cr rzv" data-lib-ramz="${esc(bitsOf(c.units))}"></span></span><span class="ar" lang="ar">${esc(unitsStr(c.units))}</span></div>`;}).join('')}</div></div>`;}).join('');
+  /* 10 tafʿīlah menurut Mukhtashar asy-Syāfiʿī: 4 asal + 6 furūʿ (dua di antaranya berwatad mafrūq) */
+  const MF1={ar:'فَاْعِ لَاْتُنْ',f:mkFoot('فَاْعِلَاْتُنْ',[[T_WF,3],[T_SK,2],[T_SK,2]]),note:'ذو الوتد المفروق في المضارع'};
+  const MF2={ar:'مُسْتَفْعِ لُنْ',f:mkFoot('مُسْتَفْعِلُنْ',[[T_SK,2],[T_WF,3],[T_SK,2]]),note:'ذو الوتد المفروق في الخفيف والمجتث'};
+  const slash=b=>[...b].map(x=>x==='1'?'/':'o').join('');
+  const card=b=>{const g=grp(b.f.units);const nU=b.f.units.length;const bits=bitsOf(b.f.units);
+    return `<div class="tcard"><div class="nm ar" lang="ar">${esc(b.ar)}</div>${b.note?`<div class="ar fnote" lang="ar">(${esc(b.note)})</div>`:''}
+    <div class="tkind"><span class="pill">${nU===5?'Khumāsī · 5 huruf':'Subāʿī · 7 huruf'}</span></div>
+    <div style="text-align:center" data-lib-ramz="${esc(bits)}"></div>
+    <div class="slashn" dir="rtl" aria-label="Penanda buku (/ berharakat, o sukun)">${esc(slash(bits))}</div>
+    <div class="comps">${g.map(c=>{const t=TY[b.f.comps[c.ci].type]||['s',b.f.comps[c.ci].type];return `<div class="comp ${t[0]}"><span class="ct"><span>${esc(t[1])}</span><span class="cr rzv" data-lib-ramz="${esc(bitsOf(c.units))}"></span></span><span class="ar" lang="ar">${esc(unitsStr(c.units))}</span></div>`;}).join('')}</div></div>`;};
+  const asalCards=[FOOT['فعولن'],FOOT['مفاعلتن'],FOOT['مفاعيلن'],MF1].map(card).join('');
+  const furuCards=[FOOT['فاعلن'],FOOT['فاعلاتن'],FOOT['مفعولات'],FOOT['مستفعلن'],FOOT['متفاعلن'],MF2].map(card).join('');
   const bahrs=BAHRS.map(B=>{const pi=PRESETS.findIndex(p=>p[0]===B.ar);
     return `<details class="bh"><summary><span class="ar" lang="ar">${esc(B.ar)}</span><small>${esc(B.id_)}</small><span class="pill">${B.variants.length} bentuk</span></summary><div class="bb">
     ${B.variants.map(V=>`<div class="var"><div><b class="ar" lang="ar">${esc(V.lab)}</b></div><div class="wz ar" lang="ar">${esc(V.feet.join(' '))}</div>
@@ -265,15 +274,21 @@ function buildLib(){
   const tbl=(k)=>`<div class="tblwrap"><table><thead><tr><th>${k==='زحاف'?'Zihāf':'ʿIllah'}</th><th>Sifat</th><th>Jenis</th><th>Arti</th><th>Pada</th></tr></thead><tbody>${g(k).map(row).join('')}</tbody></table></div>`;
   $('lib').innerHTML=`
    <div class="sec">16 bahr</div>${bahrs}
-   <div class="sec">8 tafʿīlah dasar (aṣl)</div><div class="tgrid">${feetCards}</div>
+   <div class="sec">10 tafʿīlah</div>
+   <p class="hint" style="margin:0 0 4px">Menurut <i>al-Mukhtaṣar asy-Syāfiʿī</i>: secara lafaz ada 8, tetapi sebenarnya ada 10, yaitu 2 khumāsī (lima huruf) dan 8 subāʿī (tujuh huruf). Penanda buku: <b>/</b> huruf berharakat, <b>o</b> huruf sukun, dibaca dari kanan.</p>
+   <div class="subsec">Asal (pokok)</div><div class="tgrid rtl">${asalCards}</div>
+   <div class="subsec">Furūʿ (cabang)</div><div class="tgrid rtl">${furuCards}</div>
+   <p class="hint" style="margin:4px 0 0">Pada <span class="ar" lang="ar">فَاْعِ لَاْتُنْ</span> dan <span class="ar" lang="ar">مُسْتَفْعِ لُنْ</span>, huruf ʿain terpisah dari lām sehingga muncul watad mafrūq yang semula tidak ada. Yang pertama terdapat pada bahar Muḍāriʿ, yang kedua pada Khafīf dan Mujtath.</p>
    <div class="sec">Bentuk turunan tafʿīlah (${nForms} bentuk di 16 bahr)</div><p class="hint" style="margin:0 0 8px">Semua bentuk tafʿīlah yang muncul pada tabel 16 bahr, lengkap dengan ramz dan letak pemakaiannya.</p>${formSecs}
    <div class="sec">Unsur pembentuk tafʿīlah</div>
    <section class="panel gl"><ul>
-    <li><b>Sabab khafīf</b>: dua huruf, berharakat lalu sukun (10), misalnya <span class="ar" lang="ar">لُنْ</span>.</li>
-    <li><b>Sabab thaqīl</b>: dua huruf berharakat (11).</li>
-    <li><b>Watad majmūʿ</b>: tiga huruf, dua berharakat lalu satu sukun (110), misalnya <span class="ar" lang="ar">فَعُوْ</span>.</li>
-    <li><b>Watad mafrūq</b>: tiga huruf, berharakat, sukun, berharakat (101), misalnya <span class="ar" lang="ar">لَاتُ</span>.</li>
-    <li><b>Fāṣilah ṣughrā</b>: tiga berharakat lalu satu sukun (1110). <b>Fāṣilah kubrā</b>: empat berharakat lalu satu sukun (11110).</li></ul></section>
+    <li><b>Sabab khafīf</b> (sabab = tampar/tali; khafīf = ringan): dua huruf, berharakat lalu sukun (/o). Contoh: <span class="ar" lang="ar">لَمْ</span>.</li>
+    <li><b>Sabab thaqīl</b> (thaqīl = berat): dua huruf berharakat (//). Contoh: <span class="ar" lang="ar">أَرَ</span>.</li>
+    <li><b>Watad majmūʿ</b> (watad = patok/tonggak; majmūʿ = terkumpul): tiga huruf, dua berharakat lalu satu sukun (//o). Contoh: <span class="ar" lang="ar">عَلَى</span>.</li>
+    <li><b>Watad mafrūq</b> (mafrūq = terpisah): tiga huruf, berharakat, sukun, berharakat (/o/). Contoh: <span class="ar" lang="ar">ظَهْرِ</span>.</li>
+    <li><b>Fāṣilah ṣughrā</b> (fāṣilah = tampar panjang; ṣughrā = kecil): tiga berharakat lalu satu sukun (///o). Contoh: <span class="ar" lang="ar">جَبَلٌ</span>, yang ditulis ʿarūḍī <span class="ar" lang="ar">جَبَلِنْ</span> (empat huruf).</li>
+    <li><b>Fāṣilah kubrā</b> (kubrā = besar): empat berharakat lalu satu sukun (////o). Contoh: <span class="ar" lang="ar">سَمَكَةٌ</span>, yang ditulis ʿarūḍī <span class="ar" lang="ar">سَمَكَتَنْ</span> (lima huruf).</li></ul>
+    <p class="hint" style="margin:8px 0 0">Contoh-contoh ini hanya untuk memudahkan hafalan.</p></section>
    <div class="sec">Zihāf (perubahan pada sabab, tidak wajib)</div><section class="panel gl">${tbl('زحاف')}</section>
    <div class="sec">ʿIllah (perubahan di ujung syatar, mengikat)</div><section class="panel gl">${tbl('علة')}</section>
    <div class="sec">Ramz</div>
